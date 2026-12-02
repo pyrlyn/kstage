@@ -1,0 +1,88 @@
+package pyrlyn.kstage.desktop
+
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.v2.runComposeUiTest
+import pyrlyn.kstage.core.ArgSpec
+import pyrlyn.kstage.core.ArgType
+import pyrlyn.kstage.core.StoryEntry
+import pyrlyn.kstage.core.StoryId
+import pyrlyn.kstage.core.TitlePath
+import pyrlyn.kstage.runtime.Meta
+import pyrlyn.kstage.runtime.StoryRegistry
+import pyrlyn.kstage.runtime.registered
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertSame
+
+private val Title = TitlePath.parse("Sample/Badge")
+
+private object BadgeStories : Meta() {
+    val Default by story {
+        val label by arg("New")
+        val count by arg(3)
+        BasicText("$label $count")
+    }
+
+    val Broken by story {
+        val label by arg("Late")
+        error("no data for $label")
+    }
+}
+
+object SampleRegistry : StoryRegistry by StoryRegistry(BadgeStories.registered(Title))
+
+object NotARegistry
+
+@OptIn(ExperimentalTestApi::class)
+class DesktopTest {
+    @Test
+    fun theIndexListsTheArgsOfEveryStoryAndTheStoriesThatFailed() {
+        val composed = composeIndex(SampleRegistry)
+
+        assertEquals(
+            listOf(
+                StoryEntry(Title, "Default", args = listOf(ArgSpec("label", ArgType.Text), ArgSpec("count", ArgType.Integer))),
+                StoryEntry(Title, "Broken", args = listOf(ArgSpec("label", ArgType.Text))),
+            ),
+            composed.index.stories,
+        )
+        assertEquals(listOf(StoryId.of(Title, "Broken")), composed.failures.map { it.story })
+        assertEquals(
+            "no data for Late",
+            composed.failures
+                .single()
+                .cause.message,
+        )
+    }
+
+    @Test
+    fun aRegistryIsFoundByTheNameOfItsObject() {
+        assertSame(SampleRegistry, loadRegistry("pyrlyn.kstage.desktop.SampleRegistry"))
+
+        val missing = assertFailsWith<IllegalArgumentException> { loadRegistry("acme.Missing") }
+        assertEquals(
+            "No story registry \"acme.Missing\" on the class path. KStage generates it when the project has " +
+                "an object annotated with @KStageStories.",
+            missing.message,
+        )
+        val wrong = assertFailsWith<IllegalArgumentException> { loadRegistry("pyrlyn.kstage.desktop.NotARegistry") }
+        assertEquals("\"pyrlyn.kstage.desktop.NotARegistry\" is not an object that implements StoryRegistry.", wrong.message)
+    }
+
+    @Test
+    fun theWindowShowsTheStoryThatIsPicked() =
+        runComposeUiTest {
+            setContent { Stories(SampleRegistry) }
+
+            onNodeWithText("New 3").assertIsDisplayed()
+
+            onNodeWithTag("story:sample/badge--broken").performClick()
+            onNodeWithText("Story \"sample/badge--broken\" failed: no data for Late").assertIsDisplayed()
+        }
+}

@@ -1,9 +1,9 @@
 ---
-status: todo
+status: in progress
 priority: P0
 complexity: 3
-readiness: 0%
-agent:
+readiness: 100%
+agent: Claude Code / claude-fable-5-2
 ---
 
 # T1.6. kstage-gradle-plugin: stories source set and tasks
@@ -21,3 +21,13 @@ Done when a project that applies only the plugin and adds one stories file gets 
 Needs T1.5.
 
 Check: Gradle TestKit tests apply the plugin to a fixture project, run `kstageIndex` twice with the configuration cache, and inspect the release jar.
+
+## Execution plan
+
+1. `kstage-desktop` (JVM): the index writer that composes every story off screen, and a minimal window that lists the stories and shows one. The plugin's tasks run these.
+2. `kstage-gradle-plugin`: `KStagePlugin` and `KStageExtension`. For each target but Android it adds a `stories` compilation associated with `main`, joins it to `commonStories` through the Kotlin plugin's hierarchy template, and adds the processor to it. On the JVM target it registers `kstageIndex` and `kstageRun`.
+3. A version for the build (`gradle.properties`), which the plugin puts on the libraries it adds.
+4. A repository under `build/` that the modules are published to, so that TestKit fixture builds resolve them as a user's build does.
+5. TestKit tests: the index, the second run with the configuration cache, the contents of the jar, the extension, the source set hierarchy, the error without Kotlin Multiplatform.
+
+Verify: `./gradlew build`; by hand, a scratch project with jvm, wasmJs and iOS targets that includes this build, and `kstageRun` on it.
