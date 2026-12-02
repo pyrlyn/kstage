@@ -39,6 +39,8 @@ object PrimaryButtonStories : Meta() {
 | `kstageIndex` | Writes the list of stories with their args to `build/kstage/index.json` |
 | `kstageRun` | Opens the stories in a window |
 
+[samples/design-system](samples/design-system) is a complete project set up this way: a small UI kit and stories for it. From this repository, `./gradlew -p samples/design-system kstageRun` opens them.
+
 Android has no stories source set yet. The plugin applies the Kotlin plugin's default source set hierarchy to the project and to the stories; a project that turned it off with `kotlin.mpp.applyDefaultHierarchyTemplate=false` is left as it is.
 
 ## Build

@@ -1,0 +1,50 @@
+import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
+
+plugins {
+    id("org.jetbrains.kotlin.multiplatform") version libs.versions.kotlin
+    id("org.jetbrains.kotlin.plugin.compose") version libs.versions.kotlin
+    id("org.jetbrains.compose") version libs.versions.compose
+    // No version: the plugin comes from the build included in settings.gradle.kts.
+    id("pyrlyn.kstage")
+}
+
+kotlin {
+    jvmToolchain(
+        libs.versions.jdk
+            .get()
+            .toInt(),
+    )
+
+    jvm {
+        // The test renders the stories, so it has to see them. Stories are not part of "main".
+        val stories = compilations.getByName("stories")
+        compilations.named("test") { associateWith(stories) }
+    }
+    @OptIn(ExperimentalWasmDsl::class)
+    wasmJs {
+        // The sample's tests render the stories on the JVM; there is nothing to run in a browser.
+        browser { testTask { enabled = false } }
+    }
+    iosArm64()
+    iosSimulatorArm64()
+
+    compilerOptions {
+        allWarningsAsErrors.set(true)
+    }
+
+    sourceSets {
+        commonMain.dependencies {
+            implementation(libs.compose.foundation)
+        }
+        jvmTest.dependencies {
+            implementation(kotlin("test"))
+            // The off-screen renderer that kstageIndex uses; the test renders the stories with it.
+            implementation("pyrlyn.kstage:kstage-desktop")
+        }
+    }
+}
+
+// Compose asks for a browser bundle for the wasmJs tests, and the sample has none to run.
+tasks.matching { it.name == "checkComposeUiTestConfigurationForWasmJs" }.configureEach {
+    enabled = false
+}

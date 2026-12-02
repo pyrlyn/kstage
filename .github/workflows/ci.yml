@@ -1,6 +1,7 @@
 # Commit-subject lint and the Gradle build. Linux builds and tests the jvm, wasmJs and android
-# targets and runs the linters; macOS arm64 does the iOS targets, which only build there. Job
-# names `<os> (<targets>)` are the checks to require on main.
+# targets and runs the linters; macOS arm64 does the iOS targets, which only build there. Each
+# then builds the sample project for the same targets. Job names `<os> (<targets>)` are the checks
+# to require on main.
 name: CI
 
 on:
@@ -76,11 +77,13 @@ jobs:
           - os: ubuntu-26.04
             targets: jvm, wasmJs, android
             tasks: build
+            sample: build kstageIndex compileStoriesKotlinWasmJs
           # Only the iOS tasks: Linux has already built and linted the rest. iosArm64 runs on
           # devices only, so it is compiled and its tests are not run.
           - os: macos-26
             targets: ios
             tasks: iosSimulatorArm64Test compileTestKotlinIosArm64
+            sample: compileStoriesKotlinIosSimulatorArm64 compileStoriesKotlinIosArm64
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -113,3 +116,11 @@ jobs:
         env:
           TASKS: ${{ matrix.tasks }}
         run: ./gradlew $TASKS --console=plain
+
+      # The sample is a build of its own that includes this one, as a project that uses KStage
+      # would, so it cannot join the invocation above. Its stories are compiled for every target
+      # by name: no lifecycle task of the sample depends on them.
+      - name: Build the sample
+        env:
+          TASKS: ${{ matrix.sample }}
+        run: ./gradlew -p samples/design-system $TASKS --console=plain
