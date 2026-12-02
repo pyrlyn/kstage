@@ -8,6 +8,8 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(project(":kstage-core"))
+            // A stories file needs the annotations next to the DSL.
+            api(project(":kstage-annotations"))
             api(libs.compose.runtime)
             // Colour and alignment args are Compose UI types.
             api(libs.compose.ui)

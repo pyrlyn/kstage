@@ -1,9 +1,9 @@
 ---
-status: todo
+status: in progress
 priority: P0
 complexity: 4
-readiness: 0%
-agent:
+readiness: 100%
+agent: Claude Code / claude-fable-5-2
 ---
 
 # T1.5. kstage-ksp: story discovery, index and registry
@@ -20,3 +20,14 @@ Done when a multiplatform test project with stories in a shared source set build
 Needs T1.3.
 
 Check: processor tests compile sample sources and compare the generated index and registry; each error case fails the build with its message.
+
+## Execution plan
+
+1. `kstage-annotations`: `@KStageStories(title, tags)` and `@KStageIgnore`, for every target; `kstage-runtime` exports them.
+2. `build-logic`: `kstage.jvm-library`, the convention for a module that runs on the build's JVM only.
+3. `kstage-ksp`: `KStageProcessorProvider` (option `kstage.registry`), `KStageProcessor` (finds the stories objects, reports the errors), `RegistryWriter` (KotlinPoet).
+4. Processor tests run KSP2 itself on sample sources: the generated registry, and each error with its message.
+5. `kstage-ksp/fixture`: a multiplatform project with stories in the shared source set and the processor on every target; its test reads the generated registry and the index.
+6. `StoryHostState.index()`: the index with arg types, which only a composed story can give.
+
+Verify: `./gradlew build` (all targets, the processor tests and the fixture).

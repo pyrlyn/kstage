@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import pyrlyn.kstage.core.StoryId
+import pyrlyn.kstage.core.StoryIndex
 import kotlin.coroutines.EmptyCoroutineContext
 
 /**
@@ -38,6 +39,23 @@ public class StoryHostState(
         val registered = registry[id] ?: return null
         return instances.getOrPut(id) { StoryInstance(registered.story) { call -> actions.record(id, call) } }
     }
+
+    /**
+     * The index of the registry with the args of every story this host has composed. A story it
+     * has not shown yet is listed without args: a story declares them while it composes.
+     */
+    public fun index(): StoryIndex =
+        StoryIndex(
+            registry.stories.map { story ->
+                story.entry(
+                    instances[story.id]
+                        ?.args
+                        ?.all
+                        .orEmpty()
+                        .map { it.spec },
+                )
+            },
+        )
 
     internal fun failureOf(content: @Composable () -> Unit): Throwable? = failureOf(detached, content)
 }
