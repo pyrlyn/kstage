@@ -8,4 +8,5 @@ dependencies {
     implementation(libs.kotlin.serialization.plugin)
     implementation(libs.kotlin.compose.plugin)
     implementation(libs.compose.gradle.plugin)
+    implementation(libs.ksp.gradle.plugin)
 }
