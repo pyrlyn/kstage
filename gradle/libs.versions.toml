@@ -2,6 +2,7 @@
 [versions]
 kotlin = "2.5.0"
 agp = "9.5.3"
+kotlinx-serialization = "1.13.0"
 jdk = "21"
 android-compileSdk = "37"
 android-compileSdkMinor = "1"
@@ -11,3 +12,5 @@ android-minSdk = "23"
 # build-logic compiles its convention plugins against these.
 kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
 android-gradle-plugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }
+kotlin-serialization-plugin = { module = "org.jetbrains.kotlin:kotlin-serialization", version.ref = "kotlin" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }

@@ -21,6 +21,8 @@ The chosen stack is option A in `research.md` §5. Nothing from it is listed her
 | --- | --- | --- | --- |
 | Kotlin Gradle plugin (`org.jetbrains.kotlin.multiplatform`) | local | https://github.com/JetBrains/kotlin | Kotlin Multiplatform targets and compilation |
 | Android Gradle plugin (`com.android.kotlin.multiplatform.library`) | local | https://developer.android.com/build | The android target of a multiplatform library |
+| Kotlin serialization compiler plugin (`org.jetbrains.kotlin.plugin.serialization`) | local | https://github.com/JetBrains/kotlin | Generates the serializers of the story model |
+| `kotlinx-serialization-json` | local | https://github.com/Kotlin/kotlinx.serialization | The JSON form of the story index |
 | `kotlin-test` | local | https://github.com/JetBrains/kotlin | Tests in common code |
 | `shared.settings` (workspace package `shared-settings`) | local, an included build | https://github.com/pyrlyn/packages | Plugin and dependency repositories, the optional remote build cache |
 | `shared.settings.ktlint` (ktlint-gradle and the ktlint engine, versions pinned by `shared-settings`) | local, an included build | https://github.com/JLLeitschuh/ktlint-gradle | Kotlin formatting check |
