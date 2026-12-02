@@ -6,7 +6,7 @@ KStage shows UI components and whole pages in isolation from business logic, wit
 
 ## Status
 
-Early stage. The Gradle build is in place and `kstage-core` defines the story model and the index, `kstage-runtime` the Kotlin DSL that declares stories and the host that renders one, `kstage-ksp` finds the stories at build time, and a Gradle plugin wires them into a project; a desktop app browses them: a tree of the stories, search, a tag filter, the picked story on a canvas with a choice of background, a grid, position and zoom, a controls panel that changes the story's properties while it runs, and an actions panel that lists the callbacks the story called. [research.md](research.md) is the technical report: how Storybook, Widgetbook and JetBrains Storytale are built, a proposed architecture, stack options, risks and an MVP plan. The plan is tracked as tasks in [plan/](plan/README.md).
+Early stage. The Gradle build is in place and `kstage-core` defines the story model and the index, `kstage-runtime` the Kotlin DSL that declares stories and the host that renders one, `kstage-ksp` finds the stories at build time, and a Gradle plugin wires them into a project; a desktop app browses them: a tree of the stories, search, a tag filter, the picked story on a canvas with a choice of background, a grid, position and zoom, a controls panel that changes the story's properties while it runs,, an actions panel that lists the callbacks the story called, and a status line with the time a changed property took to show. The app runs under Compose Hot Reload, so a change in a story's code shows without a restart. [research.md](research.md) is the technical report: how Storybook, Widgetbook and JetBrains Storytale are built, a proposed architecture, stack options, risks and an MVP plan. The plan is tracked as tasks in [plan/](plan/README.md).
 
 ## Use it in a project
 
@@ -37,9 +37,22 @@ object PrimaryButtonStories : Meta() {
 | Task | Does |
 | --- | --- |
 | `kstageIndex` | Writes the list of stories with their args to `build/kstage/index.json` |
-| `kstageRun` | Opens the catalog of the stories in a desktop window |
+| `kstageRun` | Opens the catalog of the stories in a desktop window, with hot reload when the build can use it |
 
 [samples/design-system](samples/design-system) is a complete project set up this way: a small UI kit and stories for it. From this repository, `./gradlew -p samples/design-system kstageRun` opens them.
+
+### Hot reload
+
+`kstageRun` starts the catalog under [Compose Hot Reload](https://github.com/JetBrains/compose-hot-reload), which the Compose Multiplatform plugin brings with it. Save a change in a story or in a component, and the open window shows it. It needs:
+
+- a JetBrains Runtime. Compose Hot Reload takes the one whose `java` is named in `compose.reload.jbr.binary`, one among the JDKs Gradle knows, or the one of the IDE that started the build. With `compose.reload.jbr.autoProvisioningEnabled=true` in `gradle.properties` it downloads one;
+- the Gradle wrapper (`./gradlew`) in the root of the build, which it runs to compile the change.
+
+Without a JetBrains Runtime the catalog opens all the same: `kstageRun` says why there is no hot reload, and a change shows after a restart. `-Pkstage.hotReload=false` asks for that plain run. `compose.reload.build.continuous=false` keeps hot reload and waits for the `reload` task instead of following each saved file.
+
+### Render time
+
+The line at the foot of the catalog gives the time the story on show took to show its last changed property, and the median over its changes; it is marked when that goes over 100 ms. The time runs from the change to the end of the story's next drawing. `StoryHostState.telemetry` holds the same samples for a test.
 
 Android has no stories source set yet. The plugin applies the Kotlin plugin's default source set hierarchy to the project and to the stories; a project that turned it off with `kotlin.mpp.applyDefaultHierarchyTemplate=false` is left as it is.
 

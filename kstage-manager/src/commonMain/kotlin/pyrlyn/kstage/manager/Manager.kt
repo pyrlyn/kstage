@@ -36,8 +36,8 @@ internal const val HEADER_TAG = "story-header"
 
 /**
  * The catalog: the sidebar with the stories of [state] and the one that is picked, which runs in
- * this process through [host], on the canvas, with the panel that edits its args and the panel
- * that lists what it reported.
+ * this process through [host], on the canvas, with the panel that edits its args, the panel
+ * that lists what it reported, and the line that says how fast it shows a changed arg.
  */
 @Composable
 public fun Manager(
@@ -53,7 +53,7 @@ public fun Manager(
  * them through [story] as it can.
  *
  * @param host where the stories run when they run in this process: the panels show its args
- * and its action log. Without it there are no panels.
+ * and its action log, and the status line its render times. Without it there are none of these.
  */
 @Composable
 internal fun ManagerShell(
@@ -88,6 +88,8 @@ internal fun ManagerShell(
                     host?.let {
                         Rule()
                         ActionsPanel(it.actions, shown.id, Modifier.fillMaxWidth().height(ActionsHeight))
+                        Rule()
+                        StatusLine(it.telemetry, shown.id, Modifier.fillMaxWidth())
                     }
                 }
             }

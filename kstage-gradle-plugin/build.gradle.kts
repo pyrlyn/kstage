@@ -28,6 +28,9 @@ dependencies {
     // The project that applies KStage brings its own Kotlin plugin; only its API is needed here.
     compileOnly(libs.kotlin.gradle.plugin)
     implementation(libs.ksp.gradle.plugin)
+    // The task type `kstageRun` starts the stories with. The plugin itself reaches the build
+    // with the Compose plugin of the project that applies KStage.
+    compileOnly(libs.hot.reload.gradle.plugin)
 
     testImplementation(gradleTestKit())
     // To read the index a fixture build writes.

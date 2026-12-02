@@ -75,7 +75,7 @@ class StoriesTest {
     }
 }
 
-private val Control.kind: String
+internal val Control.kind: String
     get() =
         when (this) {
             Control.Text -> "text"

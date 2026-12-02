@@ -15,7 +15,10 @@ import pyrlyn.kstage.core.ArgSpec
  * panel reads [all] and writes through [set].
  */
 @Stable
-public class ArgsState internal constructor() {
+public class ArgsState internal constructor(
+    // Told the name of each arg that was given a value, or null when all were reset at once.
+    private val onChange: (String?) -> Unit = {},
+) {
     private val declared = mutableStateListOf<Arg<*>>()
 
     // The story body finds its args here, not in the observable list: reading that list while
@@ -46,18 +49,22 @@ public class ArgsState internal constructor() {
         val arg = this[name] ?: throw ArgRejectedException(name, "the story has no arg \"$name\"")
         arg.set(value)
         version++
+        onChange(name)
     }
 
     /** Puts the arg [name] back to the default its declaration gives; unknown names are ignored. */
     public fun reset(name: String) {
-        this[name]?.reset()
+        val arg = this[name]
+        arg?.reset()
         version++
+        if (arg != null) onChange(name)
     }
 
     /** Puts every arg back to its default. */
     public fun resetAll() {
         declared.forEach { it.reset() }
         version++
+        onChange(null)
     }
 
     /** As [get], without subscribing the composable that calls it. */
