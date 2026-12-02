@@ -138,13 +138,15 @@ class CanvasTest {
     fun theGridIsDrawnAtTheChosenStepAndGrowsWithTheZoom() =
         runComposeUiTest {
             open()
-            onNodeWithTag(ControlTag.input(CanvasTag.GRID_STEP)).assertDoesNotExist()
+            // The step is on show before the grid is, and setting it draws nothing.
+            tool(ControlTag.input(CanvasTag.GRID_STEP)).assertTextEquals("8")
+            assertEquals(emptyList(), canvasPixels().linesUpTo(30))
 
             tool(CanvasTag.GRID).performClick()
             tool(CanvasTag.GRID).assertIsOn()
             assertEquals(listOf(8, 16, 24), canvasPixels().linesUpTo(30))
 
-            tool(ControlTag.input(CanvasTag.GRID_STEP)).assertTextEquals("8").performClick()
+            tool(ControlTag.input(CanvasTag.GRID_STEP)).performClick()
             onNodeWithTag(ControlTag.option(CanvasTag.GRID_STEP, "20")).performClick()
             assertEquals(listOf(20, 40), canvasPixels().linesUpTo(50))
 

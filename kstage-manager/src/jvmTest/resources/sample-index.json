@@ -304,6 +304,33 @@
         {
             "title": [
                 "Design System",
+                "Screens",
+                "Contacts"
+            ],
+            "name": "Window",
+            "tags": [
+                "screen"
+            ],
+            "state": "default",
+            "args": [
+                {
+                    "name": "count",
+                    "type": {
+                        "type": "integer"
+                    },
+                    "control": {
+                        "type": "range",
+                        "min": 1.0,
+                        "max": 200.0,
+                        "step": 1.0
+                    }
+                }
+            ],
+            "id": "design-system/screens/contacts--window"
+        },
+        {
+            "title": [
+                "Design System",
                 "Text Field"
             ],
             "name": "Default",

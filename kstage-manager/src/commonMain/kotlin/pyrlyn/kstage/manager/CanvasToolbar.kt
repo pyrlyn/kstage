@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.testTag
@@ -30,7 +31,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.github.skydoves.colorpicker.compose.AlphaTile
 import pyrlyn.kstage.core.StoryId
 
 /** The settings of the canvas for [story]: what is behind it, the grid, where it sits, how large it is. */
@@ -56,11 +56,10 @@ internal fun CanvasToolbar(
         Backgrounds(settings, { canvas.of(story).custom }, change)
         Row(horizontalArrangement = Arrangement.spacedBy(ItemGap), verticalAlignment = Alignment.CenterVertically) {
             Chip("Grid", settings.grid, Modifier.testTag(CanvasTag.GRID)) { change(settings.copy(grid = it)) }
-            if (settings.grid) {
-                Box(Modifier.width(StepWidth)) {
-                    SelectControl(CanvasTag.GRID_STEP, GridSteps.map { it.toString() }, settings.gridStep.toString()) {
-                        change(settings.copy(gridStep = it.toInt()))
-                    }
+            // There with the grid off too: the step can be set before the grid is put on.
+            Box(Modifier.width(StepWidth)) {
+                SelectControl(CanvasTag.GRID_STEP, GridSteps.map { it.toString() }, settings.gridStep.toString()) {
+                    change(settings.copy(gridStep = it.toInt()))
                 }
             }
         }
@@ -100,9 +99,14 @@ private fun Backgrounds(
                     .semantics { contentDescription = background.name }
                     .testTag(CanvasTag.background(background)),
             ) {
-                when (val fill = settings.copy(background = background).fill) {
-                    null -> AlphaTile(Modifier.fillMaxSize(), tileSize = SwatchTile)
-                    else -> Box(Modifier.fillMaxSize().background(fill))
+                when (background) {
+                    CanvasBackground.Checkerboard -> Checkerboard(Modifier.fillMaxSize(), SwatchSize / 2)
+
+                    // Every colour, for the one that is typed: it says what the swatch is for
+                    // whatever colour is set, and the field next to it says which one that is.
+                    CanvasBackground.Custom -> Box(Modifier.fillMaxSize().background(Brush.sweepGradient(Rainbow)))
+
+                    else -> Box(Modifier.fillMaxSize().background(settings.copy(background = background).fill ?: Color.Transparent))
                 }
             }
         }
@@ -113,7 +117,7 @@ private fun Backgrounds(
                 if (color != null) onChange(settings.copy(custom = color.toArgb()))
             }
             // The canvas keeps the last colour that was one; this says why it did not change.
-            if (rejected) Label("Not a colour", Modifier.testTag(CanvasTag.COLOR_ERROR), ManagerType.small, colors.error)
+            if (rejected) Label("Not a colour", Modifier.testTag(CanvasTag.COLOR_ERROR), ManagerType.caption, colors.error)
         }
     }
 }
@@ -126,18 +130,18 @@ private fun Zoom(
 ) {
     val at = ZoomLevels.indexOf(zoom)
     val step = { by: Int -> onChange(ZoomLevels[(at + by).coerceIn(0, ZoomLevels.lastIndex)]) }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        TextButton("−", Modifier.semantics { contentDescription = "Zoom out" }.testTag(CanvasTag.ZOOM_OUT)) { step(-1) }
-        TextButton("$zoom%", Modifier.testTag(CanvasTag.ZOOM)) { onChange(DEFAULT_ZOOM) }
-        TextButton("+", Modifier.semantics { contentDescription = "Zoom in" }.testTag(CanvasTag.ZOOM_IN)) { step(1) }
+    Row(horizontalArrangement = Arrangement.spacedBy(ItemGap), verticalAlignment = Alignment.CenterVertically) {
+        OutlinedButton("−", Modifier.semantics { contentDescription = "Zoom out" }.testTag(CanvasTag.ZOOM_OUT)) { step(-1) }
+        OutlinedButton("$zoom%", Modifier.testTag(CanvasTag.ZOOM)) { onChange(DEFAULT_ZOOM) }
+        OutlinedButton("+", Modifier.semantics { contentDescription = "Zoom in" }.testTag(CanvasTag.ZOOM_IN)) { step(1) }
     }
 }
 
 private val GroupGap = 16.dp
 private val ItemGap = 4.dp
 private val SwatchSize = 22.dp
-private val SwatchShape = RoundedCornerShape(5.dp)
-private val SwatchTile = 4.dp
+private val SwatchShape = RoundedCornerShape(6.dp)
+private val Rainbow = listOf(Color.Red, Color.Yellow, Color.Green, Color.Cyan, Color.Blue, Color.Magenta, Color.Red)
 private val PickedBorder = 2.dp
 private val ColorWidth = 96.dp
 private val StepWidth = 64.dp

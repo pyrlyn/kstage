@@ -27,6 +27,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import pyrlyn.kstage.core.StoryEntry
 import pyrlyn.kstage.runtime.StoryHost
@@ -38,14 +39,18 @@ internal const val HEADER_TAG = "story-header"
  * The catalog: the sidebar with the stories of [state] and the one that is picked, which runs in
  * this process through [host], on the canvas, with the panel that edits its args, the panel
  * that lists what it reported, and the line that says how fast it shows a changed arg.
+ *
+ * @param windowButtons the room to leave at the top of the sidebar for the buttons of a window
+ * that draws them over its content, as a window on a Mac can; none by default.
  */
 @Composable
 public fun Manager(
     state: ManagerState,
     host: StoryHostState,
     modifier: Modifier = Modifier,
+    windowButtons: Dp = 0.dp,
 ) {
-    ManagerShell(state, modifier, host = host) { StoryHost(host, it.id) }
+    ManagerShell(state, modifier, host = host, windowButtons = windowButtons) { StoryHost(host, it.id) }
 }
 
 /**
@@ -61,6 +66,7 @@ internal fun ManagerShell(
     modifier: Modifier = Modifier,
     dark: Boolean = isSystemInDarkTheme(),
     host: StoryHostState? = null,
+    windowButtons: Dp = 0.dp,
     story: @Composable (StoryEntry) -> Unit,
 ) {
     ManagerTheme(dark) {
@@ -70,10 +76,10 @@ internal fun ManagerShell(
         Row(
             modifier
                 .fillMaxSize()
-                .background(colors.window)
+                .background(colors.editor)
                 .onPreviewKeyEvent { event -> event.isSearchShortcut.also { if (it) searchFocus.requestFocus() } },
         ) {
-            Sidebar(state, searchFocus, Modifier.width(SidebarWidth).fillMaxHeight())
+            Sidebar(state, searchFocus, Modifier.width(SidebarWidth).fillMaxHeight(), windowButtons)
             Box(Modifier.width(Hairline).fillMaxHeight().background(colors.border))
             Column(Modifier.weight(1f).fillMaxHeight()) {
                 if (shown == null) {
@@ -115,9 +121,9 @@ private fun StoryHeader(story: StoryEntry) {
         Alignment.CenterVertically,
     ) {
         Label(story.title.segments.joinToString(" / "), color = colors.muted)
-        Label(story.name, style = ManagerType.strong)
+        Label(story.name, style = ManagerType.callout)
         StateMark(story, colors.of(story.state))
-        Label(story.tags.joinToString(" ") { "#$it" }, Modifier.weight(1f), ManagerType.small, colors.muted)
+        Label(story.tags.joinToString(" ") { "#$it" }, Modifier.weight(1f), ManagerType.caption, colors.muted)
     }
 }
 

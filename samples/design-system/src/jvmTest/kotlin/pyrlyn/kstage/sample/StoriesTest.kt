@@ -11,7 +11,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class StoriesTest {
-    // Composed once: every test reads the same result, and rendering thirteen stories takes a while.
+    // Composed once: every test reads the same result, and rendering fourteen stories takes a while.
     private val composed by lazy { composeIndex(KStageRegistry) }
 
     @Test
@@ -33,6 +33,7 @@ class StoriesTest {
                 "design-system/screens/contacts--empty",
                 "design-system/screens/contacts--error",
                 "design-system/screens/contacts--offline",
+                "design-system/screens/contacts--window",
                 "design-system/text-field--default",
                 "design-system/text-field--error",
                 "design-system/text-field--empty",

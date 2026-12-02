@@ -140,7 +140,7 @@ internal fun Canvas(
     // Clipped, so that a story larger than the canvas does not draw over the panels around it.
     Box(modifier.clipToBounds().testTag(CANVAS_TAG), settings.position.alignment) {
         if (fill == null) {
-            AlphaTile(Modifier.matchParentSize(), tileSize = CheckerTile)
+            Checkerboard(Modifier.matchParentSize(), CheckerTile)
         } else {
             Box(Modifier.matchParentSize().background(fill))
         }
@@ -153,6 +153,15 @@ internal fun Canvas(
         // fills the canvas goes on filling it, and the popups a story opens are zoomed with it.
         CompositionLocalProvider(LocalDensity provides Density(density.density * scale, density.fontScale), story)
     }
+}
+
+/** The tiles that stand for nothing behind a story. */
+@Composable
+internal fun Checkerboard(
+    modifier: Modifier,
+    tile: Dp,
+) {
+    AlphaTile(modifier, tileOddColor = CheckerDark, tileEvenColor = Color.White, tileSize = tile)
 }
 
 private fun DrawScope.drawGrid(
@@ -182,6 +191,7 @@ private const val HALF = 0.5f
 private val DarkFill = Color(0xFF1C1C1E)
 
 // Tinted, not grey: a grey line is lost on the tiles and on a grey background.
-private val GridOnLight = Color(0x4D2F6FED)
-private val GridOnDark = Color(0x664C8DFF)
-private val CheckerTile: Dp = 8.dp
+private val GridOnLight = Color(0x4D0873E0)
+private val GridOnDark = Color(0x666CB6FF)
+private val CheckerTile: Dp = 11.dp
+private val CheckerDark = Color(0xFFC9CBD1)

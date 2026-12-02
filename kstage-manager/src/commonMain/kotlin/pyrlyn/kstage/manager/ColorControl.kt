@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -20,7 +21,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.PaintingStyle
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -93,6 +97,20 @@ private fun Picker(
     onPick: (Color) -> Unit,
 ) {
     val controller = rememberColorPickerController()
+    val stroke = with(LocalDensity.current) { ThumbStroke.toPx() }
+    // A ring, so that the colour under the thumb is seen through it.
+    val ring =
+        remember(stroke) {
+            Paint().apply {
+                style = PaintingStyle.Stroke
+                strokeWidth = stroke
+                this.color = Color.White
+            }
+        }
+    SideEffect {
+        controller.wheelPaint = ring
+        controller.wheelRadius = WheelThumb
+    }
     // The arg changes from the hex field and from a reset too, and the wheel follows.
     LaunchedEffect(color) {
         if (controller.selectedColor.value.eightBit() != color) controller.selectByColor(color, fromUser = false)
@@ -102,12 +120,26 @@ private fun Picker(
             // Every change of the controller arrives here, those of the two sliders included.
             HsvColorPicker(Modifier, controller, onColorChanged = { if (it.fromUser) onPick(it.color.eightBit()) }, initialColor = color)
         }
-        BrightnessSlider(Modifier.fillMaxWidth().height(BarHeight), controller, initialColor = color, wheelRadius = BarThumb)
+        val border = ManagerTheme.colors.border
+        BrightnessSlider(
+            Modifier.fillMaxWidth().height(BarHeight),
+            controller,
+            borderRadius = BarHeight / 2,
+            borderSize = Hairline,
+            borderColor = border,
+            initialColor = color,
+            wheelRadius = BarThumb,
+            wheelPaint = ring,
+        )
         AlphaSlider(
             Modifier.fillMaxWidth().height(BarHeight),
             controller,
+            borderRadius = BarHeight / 2,
+            borderSize = Hairline,
+            borderColor = border,
             initialColor = color,
             wheelRadius = BarThumb,
+            wheelPaint = ring,
             tileSize = TileSize,
         )
     }
@@ -121,4 +153,6 @@ private val SwatchShape = RoundedCornerShape(6.dp)
 private val TileSize = 6.dp
 private val WheelSize = 180.dp
 private val BarHeight = 22.dp
-private val BarThumb = 9.dp
+private val BarThumb = 8.dp
+private val WheelThumb = 8.dp
+private val ThumbStroke = 2.dp

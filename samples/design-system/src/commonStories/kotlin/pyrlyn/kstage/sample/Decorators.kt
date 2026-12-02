@@ -8,9 +8,12 @@ import androidx.compose.ui.unit.dp
 import pyrlyn.kstage.runtime.Decorator
 
 /** Every Acme component reads the theme, so every story is shown inside it. */
+internal val InTheme = Decorator { content -> AcmeTheme(content = content) }
+
+/** The theme, and behind the component the background a screen of the application gives it. */
 internal val Themed =
     Decorator { content ->
-        AcmeTheme {
+        InTheme.Decorate {
             Box(Modifier.background(AcmeTheme.colors.background)) { content() }
         }
     }

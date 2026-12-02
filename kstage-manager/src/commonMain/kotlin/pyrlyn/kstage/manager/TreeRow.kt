@@ -26,6 +26,9 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import pyrlyn.kstage.core.StoryEntry
@@ -42,17 +45,16 @@ internal fun TreeRow(
         is GroupRow -> {
             TreeLine(row, state, selected = false, Modifier.clickable(null, null) { state.toggle(row.path).also { focusTree() } }) {
                 Chevron(row.expanded, ManagerTheme.colors.muted)
-                Label(row.name, Modifier.weight(1f), ManagerType.strong)
-                Label(row.stories.toString(), style = ManagerType.small, color = ManagerTheme.colors.muted)
+                Label(row.name, Modifier.weight(1f), ManagerType.callout)
+                Label(row.stories.toString(), style = ManagerType.caption, color = ManagerTheme.colors.muted)
             }
         }
 
         is StoryRow -> {
             val selected = row.story.id == state.selected
             TreeLine(row, state, selected, Modifier.selectable(selected, null, null) { state.select(row.story.id).also { focusTree() } }) {
-                val colors = ManagerTheme.colors
-                Label(row.story.name, Modifier.weight(1f), color = if (selected) colors.onAccent else colors.text)
-                StateMark(row.story, if (selected) colors.onAccent else colors.of(row.story.state))
+                Label(row.story.name, Modifier.weight(1f), if (selected) ManagerType.callout else ManagerType.body)
+                StateMark(row.story, ManagerTheme.colors.of(row.story.state))
             }
         }
     }
@@ -71,17 +73,17 @@ private fun TreeLine(
     val hovered by interaction.collectIsHoveredAsState()
     val fill =
         when {
-            selected -> colors.accent
-            hovered -> colors.hover
+            selected -> colors.selection
+            hovered -> colors.fill
             else -> Color.Transparent
         }
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = LineInset)
             .clip(LineShape)
             .background(fill)
-            .border(Hairline, if (row.key == state.highlighted) colors.accent else Color.Transparent, LineShape)
+            // The selected row is where the keys start from, and its fill already says so.
+            .border(Hairline, if (row.key == state.highlighted && !selected) colors.accent else Color.Transparent, LineShape)
             .hoverable(interaction)
             // The tree is one stop for the Tab key and the arrows walk inside it. A row that took
             // the focus itself would take the arrow keys away from the tree.
@@ -104,35 +106,37 @@ internal fun StateMark(
     modifier: Modifier = Modifier,
 ) {
     if (story.state != StoryState.Default) {
-        Label(story.state.name, modifier.testTag("state:${story.id}"), ManagerType.small, color)
+        Label(story.state.label, modifier.testTag("state:${story.id}"), ManagerType.caption, color)
     }
 }
 
-/** A small arrow: it points right, or down when [expanded]. */
+/** A state KStage knows is written as a name; a project's own is written as the project wrote it. */
+private val StoryState.label: String get() = if (isCustom) name else name.replaceFirstChar { it.uppercase() }
+
+/** A small arrow: it points down when [expanded], and right when not. */
 @Composable
 internal fun Chevron(
     expanded: Boolean,
     color: Color,
 ) {
-    Canvas(Modifier.size(ChevronSize).rotate(if (expanded) QUARTER_TURN else 0f)) {
+    Canvas(Modifier.size(ChevronSize).rotate(if (expanded) 0f else -QUARTER_TURN)) {
         val arrow =
             Path().apply {
-                moveTo(size.width * CHEVRON_BACK, 0f)
-                lineTo(size.width * CHEVRON_TIP, size.height / 2)
-                lineTo(size.width * CHEVRON_BACK, size.height)
-                close()
+                moveTo(size.width * CHEVRON_SIDE, size.height * CHEVRON_TOP)
+                lineTo(size.width / 2, size.height * (1 - CHEVRON_TOP))
+                lineTo(size.width * (1 - CHEVRON_SIDE), size.height * CHEVRON_TOP)
             }
-        drawPath(arrow, color)
+        drawPath(arrow, color, style = Stroke(ChevronStroke.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
 }
 
 private val LineHeight = 28.dp
-private val LineInset = 6.dp
 private val LinePadding = 8.dp
 private val LineGap = 6.dp
 private val Indent = 14.dp
 private val LineShape = RoundedCornerShape(6.dp)
-private val ChevronSize = 8.dp
+private val ChevronSize = 16.dp
+private val ChevronStroke = 2.dp
 private const val QUARTER_TURN = 90f
-private const val CHEVRON_BACK = 0.2f
-private const val CHEVRON_TIP = 0.9f
+private const val CHEVRON_SIDE = 0.25f
+private const val CHEVRON_TOP = 0.375f

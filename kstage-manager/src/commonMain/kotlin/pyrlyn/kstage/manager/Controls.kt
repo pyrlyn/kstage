@@ -1,7 +1,6 @@
 package pyrlyn.kstage.manager
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -23,10 +21,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import pyrlyn.kstage.core.ArgType
@@ -118,9 +114,9 @@ internal fun ControlsPanel(
 ) {
     val controls = remember(args) { ControlsState(args) }
     val colors = ManagerTheme.colors
-    Column(modifier.background(colors.sidebar).testTag(CONTROLS_TAG)) {
+    Column(modifier.background(colors.chrome).testTag(CONTROLS_TAG)) {
         PanelHeader("Controls") {
-            if (controls.changed) TextButton("Reset all", Modifier.testTag(RESET_ALL_TAG), controls::resetAll)
+            if (controls.changed) OutlinedButton("Reset all", Modifier.testTag(RESET_ALL_TAG), controls::resetAll)
         }
         if (args.all.isEmpty()) Label("This story has no args.", Modifier.padding(Inset), color = colors.muted)
         Column(Modifier.verticalScroll(rememberScrollState()).padding(Inset), Arrangement.spacedBy(ArgGap)) {
@@ -139,12 +135,12 @@ private fun ArgRow(
     val error = ManagerTheme.colors.error
     Column(verticalArrangement = Arrangement.spacedBy(ControlGap)) {
         Row(Modifier.height(NameHeight), verticalAlignment = Alignment.CenterVertically) {
-            Label(name, Modifier.weight(1f), ManagerType.strong)
-            if (controls.isChanged(arg)) TextButton("Reset", Modifier.testTag(ControlTag.reset(name))) { controls.reset(name) }
+            Label(name, Modifier.weight(1f), ManagerType.callout)
+            if (controls.isChanged(arg)) OutlinedButton("Reset", Modifier.testTag(ControlTag.reset(name))) { controls.reset(name) }
         }
         ArgControl(arg) { controls.offer(name, it) }
         controls.errorOf(name)?.let { reason ->
-            BasicText(reason, Modifier.testTag(ControlTag.error(name)), ManagerType.small, color = { error })
+            BasicText(reason, Modifier.testTag(ControlTag.error(name)), ManagerType.caption, color = { error })
         }
     }
 }
@@ -178,26 +174,10 @@ private fun ReadOnlyControl(
     val colors = ManagerTheme.colors
     // One node for a screen reader: the value and its type read together.
     Row(modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, Arrangement.spacedBy(ControlGap), Alignment.CenterVertically) {
-        Label(display(arg.value), Modifier.weight(1f), color = colors.muted)
-        Label(arg.spec.type.label, style = ManagerType.small, color = colors.muted)
+        // Two lines: a value that is only shown is often a long one, such as an object written out.
+        Label(display(arg.value), Modifier.weight(1f), color = colors.muted, lines = 2)
+        Label(arg.spec.type.label, style = ManagerType.caption, color = colors.muted)
     }
-}
-
-@Composable
-internal fun TextButton(
-    text: String,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-) {
-    Label(
-        text,
-        modifier
-            .clip(ButtonShape)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(ButtonPadding),
-        ManagerType.small,
-        ManagerTheme.colors.accent,
-    )
 }
 
 /** A value as the panel writes it where it is only shown. */
@@ -223,6 +203,4 @@ private val ArgType.label: String
 
 internal val ControlGap = 6.dp
 private val ArgGap = 14.dp
-private val NameHeight = 20.dp
-private val ButtonShape = RoundedCornerShape(4.dp)
-private val ButtonPadding = 4.dp
+private val NameHeight = ButtonHeight

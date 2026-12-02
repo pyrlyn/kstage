@@ -32,4 +32,4 @@ object ContactsScreenStories : Meta(decorators = listOf(Themed)) {
     }
 }
 
-private const val MAX_CONTACTS = 200.0
+internal const val MAX_CONTACTS = 200.0

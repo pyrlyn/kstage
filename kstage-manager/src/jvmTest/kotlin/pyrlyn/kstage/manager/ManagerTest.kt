@@ -63,7 +63,7 @@ class ManagerTest {
             open()
 
             // A row is one node to a screen reader; the mark is found inside it.
-            onNodeWithTag("state:$BUTTON_LOADING", useUnmergedTree = true).assertTextEquals("loading")
+            onNodeWithTag("state:$BUTTON_LOADING", useUnmergedTree = true).assertTextEquals("Loading")
             onNodeWithTag("state:$CONTACTS_OFFLINE", useUnmergedTree = true).assertTextEquals("offline")
             onNodeWithTag("state:design-system/button--default", useUnmergedTree = true).assertDoesNotExist()
         }
@@ -108,12 +108,28 @@ class ManagerTest {
             onNodeWithTag(SEARCH_TAG).performKeyInput { pressKey(Key.Escape) }
             onNodeWithTag(SEARCH_TAG).performTextInput("screen")
             waitForIdle()
-            assertEquals(5, state.listed().size)
+            assertEquals(6, state.listed().size)
             onNodeWithTag("story:$CONTACTS_OFFLINE").assertIsDisplayed()
 
             onNodeWithTag(SEARCH_TAG).performKeyInput { pressKey(Key.Escape) }
             onNodeWithTag(SEARCH_TAG).performTextInput("no such story")
             onNodeWithText("No story matches.").assertIsDisplayed()
+        }
+
+    @Test
+    fun theCrossInTheSearchFieldEmptiesItAndLeavesTheCaretThere() =
+        runComposeUiTest {
+            val state = open()
+            val all = state.listed()
+            onNodeWithTag(CLEAR_SEARCH_TAG, useUnmergedTree = true).assertDoesNotExist()
+
+            onNodeWithTag(SEARCH_TAG).performTextInput("card")
+            onNodeWithTag(CLEAR_SEARCH_TAG, useUnmergedTree = true).performClick()
+
+            assertEquals("", state.search.text.toString())
+            assertEquals(all, state.listed())
+            onNodeWithTag(CLEAR_SEARCH_TAG, useUnmergedTree = true).assertDoesNotExist()
+            onNodeWithTag(SEARCH_TAG).assertIsFocused()
         }
 
     @Test
@@ -187,7 +203,7 @@ class ManagerTest {
             onNodeWithTag("tag:screen").performClick()
 
             onNodeWithTag("tag:screen").assertIsOn()
-            assertEquals(5, state.listed().size)
+            assertEquals(6, state.listed().size)
             onNodeWithTag("group:Design System/Button").assertDoesNotExist()
 
             onNodeWithTag("tag:screen").performClick()

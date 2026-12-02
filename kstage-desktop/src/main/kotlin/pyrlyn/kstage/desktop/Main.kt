@@ -3,6 +3,8 @@ package pyrlyn.kstage.desktop
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.awt.ComposeWindow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
@@ -36,7 +38,8 @@ public fun main(arguments: Array<String>) {
     // The exit is made below, where a walk that failed can give its own code.
     application(exitProcessOnExit = false) {
         Window(onCloseRequest = ::exitApplication, state = rememberWindowState(size = WindowSize), title = "KStage") {
-            Catalog(registry, store) { state, host ->
+            val buttons = remember(window) { window.drawUnderTitleBar() }
+            Catalog(registry, store, buttons) { state, host ->
                 if (walk) {
                     complete = walk(state, host, report = ::println)
                     exitApplication()
@@ -61,21 +64,43 @@ public fun Catalog(
     Catalog(registry, remember(stateFile) { stateFile?.let { FileStore(it, ::warn) } ?: ManagerStore.None })
 }
 
-/** @param onOpen runs next to the catalog once it is on show, with what the catalog is made of. */
+/**
+ * @param windowButtons the room the window's own buttons take at the top of the catalog.
+ * @param onOpen runs next to the catalog once it is on show, with what the catalog is made of.
+ */
 @Composable
 internal fun Catalog(
     registry: StoryRegistry,
     store: ManagerStore,
+    windowButtons: Dp = 0.dp,
     onOpen: suspend (ManagerState, StoryHostState) -> Unit = { _, _ -> },
 ) {
     val host = rememberStoryHostState(registry)
     val state = remember(registry, store) { ManagerState(registry.index(), store, ::warn) }
-    Manager(state, host)
+    Manager(state, host, windowButtons = windowButtons)
     LaunchedEffect(state, host) { onOpen(state, host) }
+}
+
+/**
+ * On a Mac, has the window draw the catalog under its title bar, which keeps only its three
+ * buttons: the design puts them at the top of the sidebar. Elsewhere the window keeps the title
+ * bar the system gives it.
+ *
+ * @return the room the catalog has to leave for those buttons.
+ */
+private fun ComposeWindow.drawUnderTitleBar(): Dp {
+    if (!System.getProperty("os.name").startsWith("Mac")) return 0.dp
+    // Read by the JDK's own window on macOS; any other JDK ignores them.
+    rootPane.putClientProperty("apple.awt.fullWindowContent", true)
+    rootPane.putClientProperty("apple.awt.transparentTitleBar", true)
+    rootPane.putClientProperty("apple.awt.windowTitleVisible", false)
+    return WindowButtons
 }
 
 private fun warn(message: String) {
     System.err.println("KStage: $message")
 }
 
-private val WindowSize = DpSize(1280.dp, 800.dp)
+// The size the design is drawn at.
+private val WindowSize = DpSize(1320.dp, 860.dp)
+private val WindowButtons = 20.dp
