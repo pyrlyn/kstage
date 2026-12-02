@@ -8,13 +8,14 @@ The chosen stack is option A in `research.md` §5. A part of it is listed here o
 
 | Program | How to install | Why here | Source |
 | --- | --- | --- | --- |
-| JDK (Temurin) | mise (`mise.toml`) | Runs Gradle; the JVM target's toolchain | https://github.com/adoptium/temurin21-binaries |
+| JDK (Temurin) | mise (`mise.toml`), the first of the two JDKs there | Runs Gradle; the JVM target's toolchain | https://github.com/adoptium/temurin21-binaries |
 | Gradle | The wrapper (`./gradlew`) downloads it and checks its SHA-256 | Build | https://github.com/gradle/gradle |
 | Android SDK (platform, build tools) | Android Studio or `sdkmanager`, which are not in mise; found through `ANDROID_HOME` | Builds the android target | https://developer.android.com/studio |
 | Xcode | Mac App Store, which is the only source; not in mise | Builds and tests the iOS targets, on macOS only | https://developer.apple.com/xcode/ |
 | Kotlin/Native toolchain | The Kotlin Gradle plugin downloads it into `~/.konan` | Compiles the iOS targets | https://github.com/JetBrains/kotlin |
 | Node.js | The Kotlin Gradle plugin downloads it into the Gradle user home | Runs the wasmJs tests | https://github.com/nodejs/node |
-| JetBrains Runtime | Optional, and not pinned in `mise.toml`. mise has it (`mise install java@jetbrains-21`), an IDE of JetBrains brings one, and Compose Hot Reload downloads one when `compose.reload.jbr.autoProvisioningEnabled=true` | The JVM that can reload changed classes: `kstageRun` needs it for hot reload and runs without hot reload when there is none | https://github.com/JetBrains/JetBrainsRuntime |
+| JetBrains Runtime | mise (`mise.toml`); `mise where java@jetbrains-25` gives its home. An IDE of JetBrains brings one too, and Compose Hot Reload downloads one when `compose.reload.jbr.autoProvisioningEnabled=true` | The JVM that can reload changed classes: `kstageRun` needs it for hot reload and runs without hot reload when there is none. The hot reload test runs on it (`KSTAGE_JBR`) | https://github.com/JetBrains/JetBrainsRuntime |
+| Xvfb (`xvfb-run`) | Part of the GitHub runner image; CI only | A display for the Linux build, whose end-to-end tests open the catalog's window | https://gitlab.freedesktop.org/xorg/xserver |
 
 ## Gradle
 

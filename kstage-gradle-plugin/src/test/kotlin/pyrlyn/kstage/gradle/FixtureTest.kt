@@ -6,10 +6,21 @@ import org.gradle.testkit.runner.TaskOutcome
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 
-/** A project that applies the plugin, in a directory of its own, and what the tests do with it. */
-abstract class FixtureTest {
+/**
+ * A project that applies the plugin, in a directory of its own, and what the tests do with it.
+ *
+ * @param published true for a project that gets its plugins as a user's project does: named with
+ * their versions and resolved from repositories, KStage from the one the build publishes to.
+ * Otherwise the plugins are put on the class path of the build, which is faster.
+ */
+abstract class FixtureTest(
+    private val published: Boolean = false,
+) {
     @TempDir
-    lateinit var project: File
+    lateinit var directory: File
+
+    // Gradle does not watch files through a link, and the temporary directory of macOS is one.
+    protected val project: File get() = directory.canonicalFile
 
     protected fun file(
         path: String,
@@ -22,14 +33,17 @@ abstract class FixtureTest {
         GradleRunner
             .create()
             .withProjectDir(project)
-            .withPluginClasspath()
             .withArguments(*arguments, "--configuration-cache", "--stacktrace")
+            .apply { if (!published) withPluginClasspath() }
 
     protected fun settings() {
         val repository = File(System.getProperty("kstage.testRepository")).toURI()
+        val repositories = """repositories { maven("$repository"); gradlePluginPortal(); mavenCentral(); google() }"""
+        val plugins = if (published) "pluginManagement { $repositories }" else ""
         file(
             "settings.gradle.kts",
             """
+            $plugins
             dependencyResolutionManagement {
                 repositories {
                     maven("$repository")
@@ -54,10 +68,10 @@ abstract class FixtureTest {
             "build.gradle.kts",
             """
             plugins {
-                id("org.jetbrains.kotlin.multiplatform")
-                id("org.jetbrains.kotlin.plugin.compose")
-                ${if (composePlugin) """id("org.jetbrains.compose")""" else ""}
-                id("pyrlyn.kstage")
+                id("org.jetbrains.kotlin.multiplatform")${version("kstage.kotlinVersion")}
+                id("org.jetbrains.kotlin.plugin.compose")${version("kstage.kotlinVersion")}
+                ${if (composePlugin) """id("org.jetbrains.compose")${version("kstage.composeVersion")}""" else ""}
+                id("pyrlyn.kstage")${version("kstage.version")}
             }
 
             kotlin {
@@ -105,6 +119,9 @@ abstract class FixtureTest {
             """,
         )
     }
+
+    /** The version of a plugin as a build script gives it, from the property the build hands to the tests. */
+    private fun version(property: String): String = if (published) """ version "${System.getProperty(property)}"""" else ""
 
     protected fun BuildResult.outcome(task: String): TaskOutcome? = task(":$task")?.outcome
 }

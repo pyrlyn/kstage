@@ -1,6 +1,7 @@
 package pyrlyn.kstage.desktop
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -10,6 +11,7 @@ import androidx.compose.ui.window.rememberWindowState
 import pyrlyn.kstage.manager.Manager
 import pyrlyn.kstage.manager.ManagerState
 import pyrlyn.kstage.manager.ManagerStore
+import pyrlyn.kstage.runtime.StoryHostState
 import pyrlyn.kstage.runtime.StoryRegistry
 import pyrlyn.kstage.runtime.rememberStoryHostState
 import java.nio.file.Path
@@ -18,6 +20,9 @@ import kotlin.system.exitProcess
 /**
  * Opens the catalog on the stories of a project. Arguments: the name of the generated registry
  * and, to remember the selection between runs, the file to keep it in.
+ *
+ * With the system property `kstage.walk` set to `true` nobody has to be at the window: the
+ * application shows every story in turn, says so, and exits, with 1 when a story was not drawn.
  */
 public fun main(arguments: Array<String>) {
     if (arguments.size !in 1..2) {
@@ -26,22 +31,47 @@ public fun main(arguments: Array<String>) {
     }
     val registry = loadRegistry(arguments[0])
     val store = arguments.getOrNull(1)?.let { FileStore(Path.of(it), ::warn) } ?: ManagerStore.None
-    application {
+    val walk = System.getProperty(WALK_PROPERTY) == "true"
+    var complete = true
+    // The exit is made below, where a walk that failed can give its own code.
+    application(exitProcessOnExit = false) {
         Window(onCloseRequest = ::exitApplication, state = rememberWindowState(size = WindowSize), title = "KStage") {
-            Catalog(registry, store)
+            Catalog(registry, store) { state, host ->
+                if (walk) {
+                    complete = walk(state, host, report = ::println)
+                    exitApplication()
+                }
+            }
         }
     }
+    exitProcess(if (complete) 0 else 1)
 }
 
-/** The manager on the stories of [registry], which run in this process. */
+/**
+ * The manager on the stories of [registry], which run in this process: what the window of the
+ * application shows.
+ *
+ * @param stateFile where the selection is kept between runs; null keeps nothing.
+ */
+@Composable
+public fun Catalog(
+    registry: StoryRegistry,
+    stateFile: Path? = null,
+) {
+    Catalog(registry, remember(stateFile) { stateFile?.let { FileStore(it, ::warn) } ?: ManagerStore.None })
+}
+
+/** @param onOpen runs next to the catalog once it is on show, with what the catalog is made of. */
 @Composable
 internal fun Catalog(
     registry: StoryRegistry,
-    store: ManagerStore = ManagerStore.None,
+    store: ManagerStore,
+    onOpen: suspend (ManagerState, StoryHostState) -> Unit = { _, _ -> },
 ) {
     val host = rememberStoryHostState(registry)
     val state = remember(registry, store) { ManagerState(registry.index(), store, ::warn) }
     Manager(state, host)
+    LaunchedEffect(state, host) { onOpen(state, host) }
 }
 
 private fun warn(message: String) {

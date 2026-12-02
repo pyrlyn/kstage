@@ -73,4 +73,19 @@ tasks.test {
     inputs.files(fixtureLibraries).withPropertyName("fixtureLibraries").withNormalizer(ClasspathNormalizer::class)
     systemProperty("kstage.testRepository", rootDir.resolve("build/test-repo").path)
     systemProperty("kstage.composeVersion", libs.versions.compose.get())
+
+    // The end-to-end tests take the plugin itself from the repository too, as a user's build does.
+    dependsOn("publishPluginMavenPublicationToTestRepository", "publishKstagePluginMarkerMavenPublicationToTestRepository")
+    systemProperty("kstage.version", version.toString())
+    systemProperty("kstage.kotlinVersion", libs.versions.kotlin.get())
+    // Compose Hot Reload builds with the wrapper script of the build it runs in; a project that a
+    // test makes has none and borrows this one.
+    systemProperty("kstage.wrapper", rootDir.resolve("gradlew").path)
+    // The home of a JetBrains Runtime, which hot reload needs. Without one its test is skipped,
+    // and fails in CI.
+    providers
+        .gradleProperty("kstage.jbr")
+        .orElse(providers.environmentVariable("KSTAGE_JBR"))
+        .orNull
+        ?.let { systemProperty("kstage.jbr", it) }
 }

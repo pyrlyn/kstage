@@ -1,6 +1,7 @@
 package pyrlyn.kstage.desktop
 
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
@@ -13,8 +14,13 @@ import pyrlyn.kstage.core.ArgSpec
 import pyrlyn.kstage.core.ArgType
 import pyrlyn.kstage.core.StoryEntry
 import pyrlyn.kstage.core.StoryId
+import pyrlyn.kstage.core.StoryIndex
 import pyrlyn.kstage.core.TitlePath
+import pyrlyn.kstage.manager.Manager
+import pyrlyn.kstage.manager.ManagerState
+import pyrlyn.kstage.manager.ManagerStore
 import pyrlyn.kstage.runtime.Meta
+import pyrlyn.kstage.runtime.StoryHostState
 import pyrlyn.kstage.runtime.StoryRegistry
 import pyrlyn.kstage.runtime.registered
 import java.nio.file.Files
@@ -118,6 +124,43 @@ class DesktopTest {
             onNodeWithText("Story \"sample/badge--broken\" failed: no data for Late").assertIsDisplayed()
         }
     }
+
+    @Test
+    fun theWalkShowsEveryStoryAndSaysSo() =
+        runComposeUiTest {
+            val said = mutableListOf<String>()
+            var complete: Boolean? = null
+            setContent { Catalog(SampleRegistry, ManagerStore.None) { state, host -> complete = walk(state, host, report = said::add) } }
+
+            waitUntil { complete != null }
+
+            assertEquals(true, complete)
+            assertEquals(3, said.size, said.toString())
+            assertTrue(said[0].startsWith("KStage: sample/badge--default drawn in "), said[0])
+            // A story that fails to compose is drawn as its message.
+            assertTrue(said[1].startsWith("KStage: sample/badge--broken drawn in "), said[1])
+            assertEquals("KStage: walked 2 stories, 0 not drawn", said[2])
+            onNodeWithTag("story:sample/badge--broken").assertIsSelected()
+        }
+
+    @Test
+    fun aStoryThatCannotBeDrawnFailsTheWalk() =
+        runComposeUiTest {
+            // An index that is ahead of the registry: the host has nothing to draw for the last story.
+            val state = ManagerState(StoryIndex(SampleRegistry.index().stories + StoryEntry(Title, "Gone")))
+            val host = StoryHostState(SampleRegistry)
+            val said = mutableListOf<String>()
+            var complete: Boolean? = null
+            setContent {
+                Manager(state, host)
+                LaunchedEffect(Unit) { complete = walk(state, host, report = said::add) }
+            }
+
+            waitUntil { complete != null }
+
+            assertEquals(false, complete)
+            assertEquals(listOf("KStage: sample/badge--gone was not drawn", "KStage: walked 3 stories, 1 not drawn"), said.takeLast(2))
+        }
 
     @Test
     fun aStateFileThatCannotBeUsedIsReportedAndTheCatalogStillOpens() {
