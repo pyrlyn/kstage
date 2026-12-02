@@ -32,6 +32,7 @@ The chosen stack is option A in `research.md` §5. A part of it is listed here o
 | KSP `symbol-processing-api` | local | https://github.com/google/ksp | The API the processor is written against |
 | KSP `symbol-processing-aa-embeddable`, `symbol-processing-common-deps` | local, tests only | https://github.com/google/ksp | KSP2 itself, to run the processor on sample sources in its tests |
 | KotlinPoet (`kotlinpoet-ksp`) | local | https://github.com/square/kotlinpoet | Writes the generated registry |
+| `colorpicker-compose` | local | https://github.com/skydoves/colorpicker-compose | The colour wheel and its brightness and alpha sliders in the controls panel |
 | `kotlinx-serialization-json` | local | https://github.com/Kotlin/kotlinx.serialization | The JSON form of the story index |
 | `java-gradle-plugin`, `maven-publish`, Gradle TestKit | local, part of Gradle | https://github.com/gradle/gradle | Build the Gradle plugin, publish the modules to the repository its tests resolve them from, and run those tests |
 | `kotlin-test` | local | https://github.com/JetBrains/kotlin | Tests in common code |

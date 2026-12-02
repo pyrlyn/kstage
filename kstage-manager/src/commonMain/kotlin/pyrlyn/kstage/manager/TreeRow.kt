@@ -108,8 +108,9 @@ internal fun StateMark(
     }
 }
 
+/** A small arrow: it points right, or down when [expanded]. */
 @Composable
-private fun Chevron(
+internal fun Chevron(
     expanded: Boolean,
     color: Color,
 ) {

@@ -28,6 +28,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import pyrlyn.kstage.core.StoryEntry
+import pyrlyn.kstage.runtime.ArgsState
 import pyrlyn.kstage.runtime.StoryHost
 import pyrlyn.kstage.runtime.StoryHostState
 
@@ -35,8 +36,8 @@ internal const val CANVAS_TAG = "canvas"
 internal const val HEADER_TAG = "story-header"
 
 /**
- * The catalog: the sidebar with the stories of [state] next to the one that is picked, which
- * runs in this process through [host].
+ * The catalog: the sidebar with the stories of [state], the one that is picked, which runs in
+ * this process through [host], and the panel that edits its args.
  */
 @Composable
 public fun Manager(
@@ -44,23 +45,28 @@ public fun Manager(
     host: StoryHostState,
     modifier: Modifier = Modifier,
 ) {
-    ManagerShell(state, modifier) { StoryHost(host, it.id) }
+    ManagerShell(state, modifier, args = { host.instance(it.id)?.args }) { StoryHost(host, it.id) }
 }
 
 /**
  * The manager around any way of showing a story. A client whose stories run elsewhere shows
  * them through [story] as it can.
+ *
+ * @param args the args of a story for the controls panel; the panel is left out for a story
+ * that gives none.
  */
 @Composable
 internal fun ManagerShell(
     state: ManagerState,
     modifier: Modifier = Modifier,
     dark: Boolean = isSystemInDarkTheme(),
+    args: (StoryEntry) -> ArgsState? = { null },
     story: @Composable (StoryEntry) -> Unit,
 ) {
     ManagerTheme(dark) {
         val colors = ManagerTheme.colors
         val searchFocus = remember { FocusRequester() }
+        val shown = state.selectedStory
         Row(
             modifier
                 .fillMaxSize()
@@ -69,8 +75,7 @@ internal fun ManagerShell(
         ) {
             Sidebar(state, searchFocus, Modifier.width(SidebarWidth).fillMaxHeight())
             Box(Modifier.width(Hairline).fillMaxHeight().background(colors.border))
-            Column(Modifier.fillMaxSize()) {
-                val shown = state.selectedStory
+            Column(Modifier.weight(1f).fillMaxHeight()) {
                 if (shown == null) {
                     Label("This project has no stories yet.", Modifier.padding(Inset), color = colors.muted)
                 } else {
@@ -78,6 +83,10 @@ internal fun ManagerShell(
                     Box(Modifier.fillMaxWidth().height(Hairline).background(colors.border))
                     Box(Modifier.fillMaxSize().background(colors.canvas).testTag(CANVAS_TAG), Alignment.Center) { story(shown) }
                 }
+            }
+            shown?.let(args)?.let { shownArgs ->
+                Box(Modifier.width(Hairline).fillMaxHeight().background(colors.border))
+                ControlsPanel(shownArgs, Modifier.width(PanelWidth).fillMaxHeight())
             }
         }
     }
@@ -108,5 +117,6 @@ private val KeyEvent.isSearchShortcut: Boolean
     get() = type == KeyEventType.KeyDown && key == Key.K && (isCtrlPressed || isMetaPressed)
 
 private val SidebarWidth = 280.dp
-private val HeaderHeight = 40.dp
+private val PanelWidth = 300.dp
+internal val HeaderHeight = 40.dp
 private val HeaderGap = 8.dp
