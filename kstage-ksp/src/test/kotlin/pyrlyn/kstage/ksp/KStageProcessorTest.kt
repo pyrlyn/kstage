@@ -15,7 +15,7 @@ private fun source(body: String): String = HEADER.trimIndent() + "\n\n" + body.t
 
 class KStageProcessorTest {
     @Test
-    fun generatesARegistryOfTheAnnotatedObjectsInSourceOrder() {
+    fun generatesARegistryOfTheAnnotatedObjects() {
         val result =
             runProcessor(
                 mapOf(
@@ -71,6 +71,46 @@ class KStageProcessorTest {
             """.trimIndent(),
             result.generated["KStageRegistry.kt"],
         )
+    }
+
+    @Test
+    fun listsTheObjectsByTitleNotInTheOrderOfTheirFiles() {
+        fun stories(
+            name: String,
+            title: String,
+        ) = source(
+            """
+            @KStageStories(title = "$title")
+            object $name : Meta() {
+                val Default by story {}
+            }
+            """,
+        )
+
+        val badge = stories("Badge", "Badge")
+        val drawer = stories("Drawer", "Navigation/Drawer")
+        val tabs = stories("Tabs", "Navigation/Tabs")
+        // KSP reads the files in an order of its own. Whatever it is, it cannot be the order of
+        // the titles in both of these.
+        val layouts =
+            listOf(
+                mapOf("A.kt" to badge, "B.kt" to tabs, "C.kt" to drawer),
+                mapOf("A.kt" to drawer, "B.kt" to badge, "C.kt" to tabs),
+            )
+
+        for (files in layouts) {
+            val result = runProcessor(files)
+
+            assertEquals(emptyList(), result.errors)
+            assertEquals(
+                listOf("Badge", "Drawer", "Tabs"),
+                result.generated
+                    .getValue("KStageRegistry.kt")
+                    .lines()
+                    .filter { ".registered(" in it }
+                    .map { it.trim().substringBefore('.') },
+            )
+        }
     }
 
     @Test

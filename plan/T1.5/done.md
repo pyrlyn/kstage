@@ -5,7 +5,7 @@ PR: https://github.com/pyrlyn/kstage/pull/6
 ## What was done
 
 - `kstage-annotations`: `@KStageStories(title, tags)` marks a stories object, `@KStageIgnore` keeps an object or one story out of the catalog. `kstage-runtime` exports the module, so a project needs one dependency.
-- `kstage-ksp`: a KSP2 processor. For each target it writes one object that implements `StoryRegistry` from T1.4 and lists the stories of every annotated object in source order. The name of the object comes from the option `kstage.registry` and is `kstage.generated.KStageRegistry` without it.
+- `kstage-ksp`: a KSP2 processor. For each target it writes one object that implements `StoryRegistry` from T1.4 and lists the annotated objects by title, and the stories of each in source order. KSP promises no order for the files it reads, so the objects are sorted: the registry is the same on every machine. The name of the object comes from the option `kstage.registry` and is `kstage.generated.KStageRegistry` without it.
 - Compile errors, each with the file and line where KSP knows them: a repeated story id (names both stories), `@KStageStories` on a declaration that is not an object, on an object that does not extend `Meta`, on a private object, a title that is not a valid path, a story in an object without the annotation, and an option that is not a package and a name.
 - `kstage-ksp/fixture`: a multiplatform project that uses the processor as a user's project does. Its stories are in `commonMain`, and the registry is generated for jvm, wasmJs, android and both iOS targets.
 - `StoryHostState.index()` in `kstage-runtime`: the index with the args of the stories the host has composed.
@@ -28,7 +28,7 @@ KSP is added per target (`kspJvm`, `kspWasmJs`, …) and not to `kspCommonMainMe
 ## How it was checked
 
 - `./gradlew build` on macOS: every module on jvm, wasmJs, android and iOS, ktlint and detekt.
-- `KStageProcessorTest` (6 tests) runs KSP2 on sources in a temporary directory and compares the generated file and the error messages word for word.
+- `KStageProcessorTest` (7 tests) runs KSP2 on sources in a temporary directory and compares the generated file and the error messages word for word. One of them gives the same objects in two file layouts and expects the order of the titles both times.
 - `FixtureRegistryTest` (2 tests, JVM): the generated registry lists the stories that are not ignored, with title path, tags and state; after composing them through `StoryHost` the index lists the arg types (text, boolean, enum with its options).
 - The fixture compiles the generated registry for all five targets, which is the check for the shared source set.
 

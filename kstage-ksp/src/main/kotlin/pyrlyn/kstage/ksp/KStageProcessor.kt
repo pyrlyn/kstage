@@ -59,6 +59,9 @@ internal class KStageProcessor(
                 .flatMap { it.classes() }
                 .filterNot { it.has(IGNORE) }
                 .mapNotNull { storiesObject(it) }
+                // KSP gives the files in no promised order. Left as it comes, the registry, and the
+                // index made from it, would differ from one machine to the next.
+                .sortedWith(compareBy({ it.title }, { it.name.canonicalName }))
                 .toList()
         reportRepeatedIds(objects)
         if (!failed) writeRegistry(codeGenerator, registryName, objects)
