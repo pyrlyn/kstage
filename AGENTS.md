@@ -6,7 +6,7 @@ If an `AGENTS.md` or `CLAUDE.md` exists higher in the tree, follow it too; on co
 
 ## Status
 
-The Gradle build exists. `kstage-core` holds the story model and the index schema, and `kstage-runtime` the DSL that declares stories, the state of their args and the `StoryHost` that shows one; `kstage-ksp` finds the stories at build time and generates the registry. There is no Gradle plugin, catalog or app yet (`plan/T1/task.md` lists what comes next). The repository is `pyrlyn/kstage` on GitHub. The licence is Apache-2.0. `research.md` holds the report, and `research/` holds the notes behind it, each fact with its source.
+The Gradle build exists. `kstage-core` holds the story model and the index schema, and `kstage-runtime` the DSL that declares stories, the state of their args and the `StoryHost` that shows one; `kstage-ksp` finds the stories at build time and generates the registry, and the Gradle plugin `pyrlyn.kstage` wires all of it into a project. There is no catalog app yet, only a minimal window (`plan/T1/task.md` lists what comes next). The repository is `pyrlyn/kstage` on GitHub. The licence is Apache-2.0. `research.md` holds the report, and `research/` holds the notes behind it, each fact with its source.
 
 The creator chose the stack: option A in `research.md` §5, where KStage renders stories itself and agents stream their own render. Stories are discovered with KSP2 and a delegate DSL, without a Kotlin compiler plugin. Decisions and the questions still open are in `plan/README.md`. Anything else in `research.md` is a recommendation until the creator confirms it.
 
@@ -24,6 +24,8 @@ Known issue: `shared-settings` writes its detekt config into `build/` while Grad
 
 Every multiplatform library module is named `kstage-<role>` and applies the `kstage.kmp-library` convention plugin from `build-logic/`, which sets the targets, turns warnings into errors and adds the linters. A module that declares or calls composables applies `kstage.compose-library` instead; its tests are compiled for wasmJs and not run there, because Compose UI on wasmJs needs a browser. A module that runs only on the build's JVM, such as the KSP processor, applies `kstage.jvm-library`. Versions live in `gradle/libs.versions.toml`.
 
+The version of the build is in `gradle.properties`. The tests of the Gradle plugin run real builds with Gradle TestKit: the modules are first published to `build/test-repo`, and the fixture builds download Kotlin and Compose into TestKit's own Gradle home the first time.
+
 ## Where things are
 
 | Path | Holds |
@@ -40,6 +42,8 @@ Every multiplatform library module is named `kstage-<role>` and applies the `kst
 | `kstage-annotations/` | `@KStageStories` and `@KStageIgnore` |
 | `kstage-ksp/` | The KSP2 processor that generates the story registry; its tests run KSP on sample sources |
 | `kstage-ksp/fixture/` | A multiplatform project that uses the processor as a user's project does; not published |
+| `kstage-desktop/` | What the plugin runs on the JVM: the index writer and, until the desktop app exists, a minimal window on the stories |
+| `kstage-gradle-plugin/` | The Gradle plugin `pyrlyn.kstage`: the stories source set, the processor, `kstageIndex`, `kstageRun` |
 | `config/detekt/` | The project's detekt overrides |
 
 ## Product rules

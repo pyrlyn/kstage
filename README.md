@@ -6,7 +6,40 @@ KStage shows UI components and whole pages in isolation from business logic, wit
 
 ## Status
 
-Early stage. The Gradle build is in place and `kstage-core` defines the story model and the index, `kstage-runtime` the Kotlin DSL that declares stories and the host that renders one, and `kstage-ksp` finds the stories at build time; there is no app to browse them yet. [research.md](research.md) is the technical report: how Storybook, Widgetbook and JetBrains Storytale are built, a proposed architecture, stack options, risks and an MVP plan. The plan is tracked as tasks in [plan/](plan/README.md).
+Early stage. The Gradle build is in place and `kstage-core` defines the story model and the index, `kstage-runtime` the Kotlin DSL that declares stories and the host that renders one, `kstage-ksp` finds the stories at build time, and a Gradle plugin wires them into a project; the app to browse them is not written yet, only a minimal window. [research.md](research.md) is the technical report: how Storybook, Widgetbook and JetBrains Storytale are built, a proposed architecture, stack options, risks and an MVP plan. The plan is tracked as tasks in [plan/](plan/README.md).
+
+## Use it in a project
+
+Nothing is published yet; a project can include this repository as a composite build. KStage is a Gradle plugin for a Compose Multiplatform project:
+
+```kotlin
+plugins {
+    id("org.jetbrains.kotlin.multiplatform")
+    id("org.jetbrains.kotlin.plugin.compose")
+    id("org.jetbrains.compose")
+    id("pyrlyn.kstage")
+}
+```
+
+Stories go in `src/commonStories/kotlin`. They see the project's code and are not part of what the project publishes.
+
+```kotlin
+@KStageStories(title = "Design System/Buttons/Primary Button", tags = ["ds"])
+object PrimaryButtonStories : Meta() {
+    val Default by story {
+        val text by arg("Continue")
+        val enabled by arg(true)
+        PrimaryButton(text, enabled = enabled, onClick = action("onClick"))
+    }
+}
+```
+
+| Task | Does |
+| --- | --- |
+| `kstageIndex` | Writes the list of stories with their args to `build/kstage/index.json` |
+| `kstageRun` | Opens the stories in a window |
+
+Android has no stories source set yet. The plugin applies the Kotlin plugin's default source set hierarchy to the project and to the stories; a project that turned it off with `kotlin.mpp.applyDefaultHierarchyTemplate=false` is left as it is.
 
 ## Build
 
