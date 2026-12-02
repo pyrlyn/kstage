@@ -1,0 +1,20 @@
+---
+status: todo
+priority: P0
+complexity: 3
+readiness: 0%
+agent:
+---
+
+# T1.2. kstage-core: story model and index schema
+
+The catalog, the KSP processor, the clients and later the agents all need one shared description of a story. This task defines it.
+
+- The model in common code: story id, title path (groups), tags, state variant (default, loading, empty, error or custom), meta (shared settings of a stories file), and arg types with their control kind (text, boolean, enum, number, range, colour, alignment).
+- Stable story ids derived from the title path and the story name, so links and goldens survive reordering.
+- The index schema: a serializable list of entries that describes every story without running it, with a schema version. Serialization through kotlinx.serialization.
+- No Compose dependency in this module.
+
+Done when the model and the index round-trip through JSON on every target and reject an index with an unknown schema version.
+
+Check: common tests for id derivation, JSON round-trip and the version check pass on all targets.
