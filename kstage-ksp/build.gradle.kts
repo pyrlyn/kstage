@@ -14,3 +14,5 @@ dependencies {
     // The sources under test are resolved against these.
     testImplementation(project(":kstage-runtime"))
 }
+
+publishJavaLibrary()

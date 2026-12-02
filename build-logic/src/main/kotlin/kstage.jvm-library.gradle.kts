@@ -8,6 +8,8 @@ pluginManager.apply("shared.settings.detekt")
 
 group = "pyrlyn.kstage"
 
+publishToTestRepository()
+
 val catalog = extensions.getByType<VersionCatalogsExtension>().named("libs")
 
 kotlin {

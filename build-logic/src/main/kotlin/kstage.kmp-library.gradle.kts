@@ -14,6 +14,8 @@ pluginManager.apply("shared.settings.detekt")
 
 group = "pyrlyn.kstage"
 
+publishToTestRepository()
+
 val catalog = extensions.getByType<VersionCatalogsExtension>().named("libs")
 
 fun version(name: String): String = catalog.findVersion(name).get().requiredVersion

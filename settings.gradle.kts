@@ -32,6 +32,9 @@ rootProject.name = "kstage"
 // Modules are named kstage-<role>.
 include(":kstage-annotations")
 include(":kstage-core")
+include(":kstage-desktop")
+include(":kstage-gradle-plugin")
 include(":kstage-ksp")
 include(":kstage-ksp:fixture")
+include(":kstage-manager")
 include(":kstage-runtime")
