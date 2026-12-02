@@ -127,15 +127,27 @@ private class Wiring(
             task.systemProperty("java.awt.headless", "true")
             task.argumentProviders.add(IndexArguments(registry, indexFile))
         }
-        project.tasks.register(TASK_RUN, JavaExec::class.java) { task ->
-            task.group = GROUP
-            task.description = "Opens the project's stories in a window."
+        // Under build/, so nothing new has to be kept out of version control; the price is
+        // that `clean` forgets the selection too.
+        val state =
+            project.layout.buildDirectory
+                .file(STATE_FILE)
+                .map { it.asFile.absolutePath }
+        val hotReload = HotReload(project, compilation, MAIN_CLASS, listOf(registry, state))
+        project.tasks.register(TASK_RUN_PLAIN, JavaExec::class.java) { task ->
+            task.description = "Opens the project's stories in a window. A change in their code needs a restart."
             task.classpath(classes)
-            task.mainClass.set("pyrlyn.kstage.desktop.MainKt")
-            // Under build/, so nothing new has to be kept out of version control; the price is
-            // that `clean` forgets the selection too.
-            val state = project.layout.buildDirectory.file(STATE_FILE)
-            task.argumentProviders.add(CommandLineArgumentProvider { listOf(registry.get(), state.get().asFile.absolutePath) })
+            task.mainClass.set(MAIN_CLASS)
+            task.argumentProviders.add(CommandLineArgumentProvider { listOf(registry.get(), state.get()) })
+            task.doFirst(WarnWithoutHotReload(project.provider { hotReload.missing.takeUnless { hotReload.off } }))
+        }
+        // Two runs and a task that picks one, not one task that changes its mind: whether hot
+        // reload can be used is known only once every plugin is applied, and a hot run cannot be
+        // turned into a plain one after that.
+        project.tasks.register(TASK_RUN) { task ->
+            task.group = GROUP
+            task.description = "Opens the project's stories in a window, with hot reload when the build can use it."
+            task.dependsOn(project.provider { if (hotReload.off || hotReload.missing != null) TASK_RUN_PLAIN else HotReload.TASK })
         }
     }
 
@@ -150,6 +162,8 @@ private class Wiring(
         const val GROUP_ID = "pyrlyn.kstage"
         const val TASK_INDEX = "kstageIndex"
         const val TASK_RUN = "kstageRun"
+        const val TASK_RUN_PLAIN = "kstageRunPlain"
+        const val MAIN_CLASS = "pyrlyn.kstage.desktop.MainKt"
         const val STATE_FILE = "kstage/manager.json"
 
         val VERSION: String =

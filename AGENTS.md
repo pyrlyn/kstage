@@ -6,7 +6,7 @@ If an `AGENTS.md` or `CLAUDE.md` exists higher in the tree, follow it too; on co
 
 ## Status
 
-The Gradle build exists. `kstage-core` holds the story model and the index schema, and `kstage-runtime` the DSL that declares stories, the state of their args and the `StoryHost` that shows one; `kstage-ksp` finds the stories at build time and generates the registry, and the Gradle plugin `pyrlyn.kstage` wires all of it into a project. `samples/design-system` is a small UI kit with stories that uses KStage as a project would. The desktop app shows the catalog: a sidebar with the stories as a tree, search, a tag filter, the picked story on a canvas whose background, grid, position and zoom are set from a toolbar, a panel that edits the story's args while it runs, and a panel that lists the actions the story reported (`plan/T1/task.md` lists what comes next). The repository is `pyrlyn/kstage` on GitHub. The licence is Apache-2.0. `research.md` holds the report, and `research/` holds the notes behind it, each fact with its source.
+The Gradle build exists. `kstage-core` holds the story model and the index schema, and `kstage-runtime` the DSL that declares stories, the state of their args and the `StoryHost` that shows one; `kstage-ksp` finds the stories at build time and generates the registry, and the Gradle plugin `pyrlyn.kstage` wires all of it into a project. `samples/design-system` is a small UI kit with stories that uses KStage as a project would. The desktop app shows the catalog: a sidebar with the stories as a tree, search, a tag filter, the picked story on a canvas whose background, grid, position and zoom are set from a toolbar, a panel that edits the story's args while it runs, a panel that lists the actions the story reported, and a status line with the time a changed arg took to show. `kstageRun` starts it under Compose Hot Reload. The next phase is in `plan/`. The repository is `pyrlyn/kstage` on GitHub. The licence is Apache-2.0. `research.md` holds the report, and `research/` holds the notes behind it, each fact with its source.
 
 The creator chose the stack: option A in `research.md` §5, where KStage renders stories itself and agents stream their own render. Stories are discovered with KSP2 and a delegate DSL, without a Kotlin compiler plugin. Decisions and the questions still open are in `plan/README.md`. Anything else in `research.md` is a recommendation until the creator confirms it.
 
@@ -31,6 +31,8 @@ Every multiplatform library module is named `kstage-<role>` and applies the `kst
 ./gradlew -p samples/design-system kstageRun           # the desktop app on its stories
 ```
 
+`kstageRun` uses hot reload when it finds a JetBrains Runtime (`README.md`, "Hot reload") and runs plain, with a warning, when it does not. The sample has a `gradlew` of its own that runs the repository's wrapper there: Compose Hot Reload starts `./gradlew` in the root of a build to recompile.
+
 It has no linter of its own; keep it in the style of the modules (`ktlint` with the repository's `.editorconfig` passes on it). Its stories for the other targets are compiled with `compileStoriesKotlinWasmJs`, `compileStoriesKotlinIosSimulatorArm64` and `compileStoriesKotlinIosArm64`, which CI runs.
 
 The version of the build is in `gradle.properties`. The tests of the Gradle plugin run real builds with Gradle TestKit: the modules are first published to `build/test-repo`, and the fixture builds download Kotlin and Compose into TestKit's own Gradle home the first time.
@@ -47,14 +49,14 @@ The version of the build is in `gradle.properties`. The tests of the Gradle plug
 | `toolchain.md` | Programs and packages the project uses |
 | `build-logic/` | Gradle convention plugins |
 | `kstage-core/` | The story model and the index schema; no Compose dependency |
-| `kstage-runtime/` | The story DSL (`Meta`, `story`, `arg`, `action`), the state of a running story, the registry interface, `StoryHost` and the action log |
+| `kstage-runtime/` | The story DSL (`Meta`, `story`, `arg`, `action`), the state of a running story, the registry interface, `StoryHost`, the action log, and `RenderTelemetry`, which times each changed arg until the host has drawn the story again |
 | `kstage-annotations/` | `@KStageStories` and `@KStageIgnore` |
 | `kstage-ksp/` | The KSP2 processor that generates the story registry; its tests run KSP on sample sources |
 | `kstage-ksp/fixture/` | A multiplatform project that uses the processor as a user's project does; not published |
-| `kstage-manager/` | The catalog's own UI in common Compose code, on Foundation: the sidebar tree, search, tag filter, the canvas a story is shown on with its toolbar, the controls panel, which has one control for each kind of arg (the colour wheel is `colorpicker-compose`), and the actions panel. `ManagerState` holds what the sidebar shows and the canvas settings of each story, and keeps them in a `ManagerStore`. Its UI tests run on a copy of the sample's index and on stories of their own |
+| `kstage-manager/` | The catalog's own UI in common Compose code, on Foundation: the sidebar tree, search, tag filter, the canvas a story is shown on with its toolbar, the controls panel, which has one control for each kind of arg (the colour wheel is `colorpicker-compose`), the actions panel, and the status line with the render times. `ManagerState` holds what the sidebar shows and the canvas settings of each story, and keeps them in a `ManagerStore`. Its UI tests run on a copy of the sample's index and on stories of their own |
 | `kstage-desktop/` | What the plugin runs on the JVM: the index writer and the desktop app, a window with the manager on stories that run in the same process |
-| `kstage-gradle-plugin/` | The Gradle plugin `pyrlyn.kstage`: the stories source set, the processor, `kstageIndex`, `kstageRun` (the desktop app; it keeps the selection in `build/kstage/manager.json`) |
-| `samples/design-system/` | A sample project: a UI kit (theme, button, text field, card, contacts screen) and its stories, which cover every control kind and every state. Later checks render these stories |
+| `kstage-gradle-plugin/` | The Gradle plugin `pyrlyn.kstage`: the stories source set, the processor, `kstageIndex`, `kstageRun` (the desktop app; it keeps the selection in `build/kstage/manager.json`). `kstageRun` picks `kstageRunHot`, a run under Compose Hot Reload, or `kstageRunPlain` when the build cannot use it |
+| `samples/design-system/` | A sample project: a UI kit (theme, button, text field, card, contacts screen) and its stories, which cover every control kind and every state. Later checks render these stories. `RenderTimeTest` changes every arg of every story and fails when the median for a kind of control is over 100 ms |
 | `config/detekt/` | The project's detekt overrides |
 
 ## Product rules
@@ -66,7 +68,7 @@ These come from the creator's brief. Do not relax one without asking.
 - **The agent does the work.** Build or load of the component, render, input and tests run on the agent's machine. Only the window image goes to the main app; input events and property changes go back.
 - **No open port without authorization.** An agent accepts nothing but pairing before it is paired, and every agent connection is authenticated and encrypted.
 - **A test renders like the real app.** Same fonts, themes, density and renderer. Screenshot tests are deterministic: fonts, animations and time are pinned.
-- **Local property changes answer in under 100 ms.** Measure it; do not assume it.
+- **Local property changes answer in under 100 ms.** Measure it; do not assume it. `RenderTelemetry` is the measure, and `RenderTimeTest` in the sample holds the budget.
 - **Extensible through addons**, as Storybook is.
 - **Cheap to adopt.** A Gradle plugin, minimal boilerplate, and a generated catalog where possible.
 - **Runs in CI.** Headless render and screenshot tests.

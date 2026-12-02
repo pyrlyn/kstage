@@ -14,6 +14,7 @@ The chosen stack is option A in `research.md` §5. A part of it is listed here o
 | Xcode | Mac App Store, which is the only source; not in mise | Builds and tests the iOS targets, on macOS only | https://developer.apple.com/xcode/ |
 | Kotlin/Native toolchain | The Kotlin Gradle plugin downloads it into `~/.konan` | Compiles the iOS targets | https://github.com/JetBrains/kotlin |
 | Node.js | The Kotlin Gradle plugin downloads it into the Gradle user home | Runs the wasmJs tests | https://github.com/nodejs/node |
+| JetBrains Runtime | Optional, and not pinned in `mise.toml`. mise has it (`mise install java@jetbrains-21`), an IDE of JetBrains brings one, and Compose Hot Reload downloads one when `compose.reload.jbr.autoProvisioningEnabled=true` | The JVM that can reload changed classes: `kstageRun` needs it for hot reload and runs without hot reload when there is none | https://github.com/JetBrains/JetBrainsRuntime |
 
 ## Gradle
 
@@ -25,6 +26,7 @@ The chosen stack is option A in `research.md` §5. A part of it is listed here o
 | Kotlin serialization compiler plugin (`org.jetbrains.kotlin.plugin.serialization`) | local | https://github.com/JetBrains/kotlin | Generates the serializers of the story model |
 | Compose Multiplatform Gradle plugin (`org.jetbrains.compose`) | local | https://github.com/JetBrains/compose-multiplatform | Sets up Compose for every target of a module |
 | Compose compiler plugin (`org.jetbrains.kotlin.plugin.compose`) | local | https://github.com/JetBrains/kotlin | Compiles `@Composable` functions |
+| Compose Hot Reload Gradle plugin (`org.jetbrains.compose.hot-reload`) | local, compile only: a project gets it with the Compose Multiplatform plugin | https://github.com/JetBrains/compose-hot-reload | The task type `kstageRun` starts the stories with, so a change in their code shows in the open window |
 | Compose Multiplatform `runtime`, `ui`, `foundation` | local | https://github.com/JetBrains/compose-multiplatform | Stories are composables; colour and alignment args are Compose UI types |
 | Compose Multiplatform `desktop` | local | https://github.com/JetBrains/compose-multiplatform | The window of `kstage-desktop` and its event loop |
 | Compose Multiplatform `ui-test` | local | https://github.com/JetBrains/compose-multiplatform | Compose UI tests, run on the desktop toolkit |

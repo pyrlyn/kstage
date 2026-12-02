@@ -12,12 +12,15 @@ import androidx.compose.runtime.Stable
  * @param onAction receives every call of a callback the story made with [StoryScope.action].
  */
 @Stable
-public class StoryInstance(
+public class StoryInstance internal constructor(
     public val story: Story,
-    onAction: (ActionCall) -> Unit = {},
+    onAction: (ActionCall) -> Unit,
+    onArgChange: (String?) -> Unit,
 ) {
+    public constructor(story: Story, onAction: (ActionCall) -> Unit = {}) : this(story, onAction, {})
+
     /** The args the story has declared so far. It is empty until the story has composed once. */
-    public val args: ArgsState = ArgsState()
+    public val args: ArgsState = ArgsState(onArgChange)
 
     private val scope = StoryScope(args, onAction)
 

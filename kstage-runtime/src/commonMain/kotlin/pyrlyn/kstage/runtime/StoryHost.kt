@@ -5,29 +5,41 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Recomposer
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.currentCompositionLocalContext
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import pyrlyn.kstage.core.StoryId
 import pyrlyn.kstage.core.StoryIndex
 import kotlin.coroutines.EmptyCoroutineContext
+import kotlin.time.TimeSource
 
 /**
  * What a host keeps between the stories it shows: the running instance of each story, so that
- * arg values survive while another story is on screen, and the log of the actions they report.
+ * arg values survive while another story is on screen, the log of the actions they report, and
+ * the time they take to show a changed arg.
  */
 @Stable
-public class StoryHostState(
+public class StoryHostState internal constructor(
     public val registry: StoryRegistry,
-    actionCapacity: Int = ActionLog.DEFAULT_CAPACITY,
+    actionCapacity: Int,
+    clock: TimeSource,
 ) {
+    public constructor(
+        registry: StoryRegistry,
+        actionCapacity: Int = ActionLog.DEFAULT_CAPACITY,
+    ) : this(registry, actionCapacity, TimeSource.Monotonic)
+
     public val actions: ActionLog = ActionLog(actionCapacity)
+
+    public val telemetry: RenderTelemetry = RenderTelemetry(RenderTelemetry.DEFAULT_CAPACITY, clock)
 
     private val instances = mutableMapOf<StoryId, StoryInstance>()
 
@@ -37,7 +49,13 @@ public class StoryHostState(
     /** The running instance of the story [id], or null when the registry has no such story. */
     public fun instance(id: StoryId): StoryInstance? {
         val registered = registry[id] ?: return null
-        return instances.getOrPut(id) { StoryInstance(registered.story) { call -> actions.record(id, call) } }
+        return instances.getOrPut(id) {
+            StoryInstance(
+                registered.story,
+                onAction = { call -> actions.record(id, call) },
+                onArgChange = { arg -> telemetry.changed(id, arg) },
+            )
+        }
     }
 
     /**
@@ -89,7 +107,18 @@ public fun StoryHost(
 ) {
     val registered = state.registry[id]
     val instance = state.instance(id)
-    Box(modifier) {
+    val telemetry = state.telemetry
+    DisposableEffect(telemetry, id) {
+        telemetry.show(id)
+        onDispose { telemetry.hide(id) }
+    }
+    // After the content: this is where a changed arg has been drawn.
+    val measured =
+        modifier.drawWithContent {
+            drawContent()
+            telemetry.drawn(id)
+        }
+    Box(measured) {
         if (registered == null || instance == null) {
             failed(StoryFailure(id, NoSuchElementException("No story with the id \"$id\"")))
         } else {

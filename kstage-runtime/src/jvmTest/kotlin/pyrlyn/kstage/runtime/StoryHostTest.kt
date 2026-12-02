@@ -11,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertTextEquals
@@ -24,6 +25,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TestTimeSource
 
 private val Trail = compositionLocalOf { "" }
 
@@ -47,6 +50,12 @@ private object PanelStories : Meta(decorators = listOf(named("A"), named("B"))) 
         error("no data source")
     }
 
+    // Its own layer: the host around it has nothing new to draw when only this text changes.
+    val Layered by story {
+        val label by arg("Layered")
+        BasicText(label, Modifier.graphicsLayer().testTag("layered"))
+    }
+
     val Fussy by story {
         val lines by arg(1)
         require(lines > 0) { "lines must be positive, not $lines" }
@@ -58,10 +67,12 @@ private val Title = TitlePath.parse("Sample/Panel")
 private val Steady = StoryId.of(Title, "Steady")
 private val Broken = StoryId.of(Title, "Broken")
 private val Fussy = StoryId.of(Title, "Fussy")
+private val Layered = StoryId.of(Title, "Layered")
 
 @OptIn(ExperimentalTestApi::class)
 class StoryHostTest {
-    private val state = StoryHostState(StoryRegistry(PanelStories.registered(Title)), actionCapacity = 2)
+    private val clock = TestTimeSource()
+    private val state = StoryHostState(StoryRegistry(PanelStories.registered(Title)), actionCapacity = 2, clock)
 
     @Composable
     private fun Hosts(
@@ -162,6 +173,50 @@ class StoryHostTest {
             assertIs<IllegalStateException>(failure?.cause)
             onNodeWithText("Story \"sample/panel--missing\" failed: No story with the id \"sample/panel--missing\"").assertExists()
             assertNull(state.instance(StoryId("sample/panel--missing")))
+        }
+
+    @Test
+    fun aChangedArgIsTimedUntilTheHostHasDrawnTheStoryAgain() =
+        runComposeUiTest {
+            setContent { Hosts(Steady, Layered) }
+            waitForIdle()
+            assertEquals(0, state.telemetry.samples.size)
+
+            state.instance(Steady)?.args?.set("label", "Timed")
+            clock += 5.milliseconds
+            waitForIdle()
+            state.instance(Layered)?.args?.set("label", "Timed too")
+            clock += 7.milliseconds
+            waitForIdle()
+            state.instance(Layered)?.args?.resetAll()
+            waitForIdle()
+
+            onNodeWithTag("layered").assertTextEquals("Layered")
+            assertEquals(
+                listOf(
+                    RenderSample(Steady, "label", 5.milliseconds),
+                    RenderSample(Layered, "label", 7.milliseconds),
+                    RenderSample(Layered, null, 0.milliseconds),
+                ),
+                state.telemetry.samples.toList(),
+            )
+        }
+
+    @Test
+    fun aStoryThatIsNotOnShowIsNotTimed() =
+        runComposeUiTest {
+            var shown by mutableStateOf(Steady)
+            setContent { Hosts(shown) }
+            onNodeWithTag("steady").assertExists()
+            shown = Fussy
+            onNodeWithTag("fussy").assertExists()
+
+            state.instance(Steady)?.args?.set("label", "Unseen")
+            clock += 900.milliseconds
+            shown = Steady
+            onNodeWithTag("steady").assertTextEquals("ABC:Unseen")
+
+            assertEquals(0, state.telemetry.samples.size)
         }
 
     @Test
