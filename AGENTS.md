@@ -6,7 +6,7 @@ If an `AGENTS.md` or `CLAUDE.md` exists higher in the tree, follow it too; on co
 
 ## Status
 
-The Gradle build exists. `kstage-core` holds the story model and the index schema, and `kstage-runtime` the DSL that declares stories, the state of their args and the `StoryHost` that shows one; `kstage-ksp` finds the stories at build time and generates the registry, and the Gradle plugin `pyrlyn.kstage` wires all of it into a project. `samples/design-system` is a small UI kit with stories that uses KStage as a project would. There is no catalog app yet, only a minimal window (`plan/T1/task.md` lists what comes next). The repository is `pyrlyn/kstage` on GitHub. The licence is Apache-2.0. `research.md` holds the report, and `research/` holds the notes behind it, each fact with its source.
+The Gradle build exists. `kstage-core` holds the story model and the index schema, and `kstage-runtime` the DSL that declares stories, the state of their args and the `StoryHost` that shows one; `kstage-ksp` finds the stories at build time and generates the registry, and the Gradle plugin `pyrlyn.kstage` wires all of it into a project. `samples/design-system` is a small UI kit with stories that uses KStage as a project would. The desktop app shows the catalog: a sidebar with the stories as a tree, search, a tag filter, and the picked story; it cannot edit a story's args yet (`plan/T1/task.md` lists what comes next). The repository is `pyrlyn/kstage` on GitHub. The licence is Apache-2.0. `research.md` holds the report, and `research/` holds the notes behind it, each fact with its source.
 
 The creator chose the stack: option A in `research.md` §5, where KStage renders stories itself and agents stream their own render. Stories are discovered with KSP2 and a delegate DSL, without a Kotlin compiler plugin. Decisions and the questions still open are in `plan/README.md`. Anything else in `research.md` is a recommendation until the creator confirms it.
 
@@ -28,7 +28,7 @@ Every multiplatform library module is named `kstage-<role>` and applies the `kst
 
 ```sh
 ./gradlew -p samples/design-system build kstageIndex   # its tests render every story
-./gradlew -p samples/design-system kstageRun           # the stories in a window
+./gradlew -p samples/design-system kstageRun           # the desktop app on its stories
 ```
 
 It has no linter of its own; keep it in the style of the modules (`ktlint` with the repository's `.editorconfig` passes on it). Its stories for the other targets are compiled with `compileStoriesKotlinWasmJs`, `compileStoriesKotlinIosSimulatorArm64` and `compileStoriesKotlinIosArm64`, which CI runs.
@@ -51,8 +51,9 @@ The version of the build is in `gradle.properties`. The tests of the Gradle plug
 | `kstage-annotations/` | `@KStageStories` and `@KStageIgnore` |
 | `kstage-ksp/` | The KSP2 processor that generates the story registry; its tests run KSP on sample sources |
 | `kstage-ksp/fixture/` | A multiplatform project that uses the processor as a user's project does; not published |
-| `kstage-desktop/` | What the plugin runs on the JVM: the index writer and, until the desktop app exists, a minimal window on the stories |
-| `kstage-gradle-plugin/` | The Gradle plugin `pyrlyn.kstage`: the stories source set, the processor, `kstageIndex`, `kstageRun` |
+| `kstage-manager/` | The catalog's own UI in common Compose code, on Foundation only: the sidebar tree, search, tag filter and the frame around a story. `ManagerState` holds what it shows and keeps it in a `ManagerStore`. Its UI tests run on a copy of the sample's index |
+| `kstage-desktop/` | What the plugin runs on the JVM: the index writer and the desktop app, a window with the manager on stories that run in the same process |
+| `kstage-gradle-plugin/` | The Gradle plugin `pyrlyn.kstage`: the stories source set, the processor, `kstageIndex`, `kstageRun` (the desktop app; it keeps the selection in `build/kstage/manager.json`) |
 | `samples/design-system/` | A sample project: a UI kit (theme, button, text field, card, contacts screen) and its stories, which cover every control kind and every state. Later checks render these stories |
 | `config/detekt/` | The project's detekt overrides |
 

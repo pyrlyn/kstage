@@ -48,3 +48,11 @@ kotlin {
 tasks.matching { it.name == "checkComposeUiTestConfigurationForWasmJs" }.configureEach {
     enabled = false
 }
+
+// The UI tests of kstage-manager drive the manager on a copy of this sample's index. A test here
+// compares the copy with the real thing, so the two cannot part.
+tasks.named<Test>("jvmTest") {
+    val copy = layout.projectDirectory.file("../../kstage-manager/src/jvmTest/resources/sample-index.json")
+    inputs.file(copy).withPropertyName("managerTestIndex").withPathSensitivity(PathSensitivity.NONE)
+    systemProperty("kstage.managerTestIndex", copy.asFile.path)
+}

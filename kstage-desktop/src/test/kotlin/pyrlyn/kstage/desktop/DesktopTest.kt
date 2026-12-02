@@ -3,6 +3,7 @@ package pyrlyn.kstage.desktop
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -15,10 +16,14 @@ import pyrlyn.kstage.core.TitlePath
 import pyrlyn.kstage.runtime.Meta
 import pyrlyn.kstage.runtime.StoryRegistry
 import pyrlyn.kstage.runtime.registered
+import java.nio.file.Files
+import kotlin.io.path.isDirectory
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
 import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
 private val Title = TitlePath.parse("Sample/Badge")
 
@@ -76,13 +81,43 @@ class DesktopTest {
     }
 
     @Test
-    fun theWindowShowsTheStoryThatIsPicked() =
+    fun theCatalogShowsTheStoryThatIsPicked() =
         runComposeUiTest {
-            setContent { Stories(SampleRegistry) }
+            setContent { Catalog(SampleRegistry) }
 
             onNodeWithText("New 3").assertIsDisplayed()
 
             onNodeWithTag("story:sample/badge--broken").performClick()
             onNodeWithText("Story \"sample/badge--broken\" failed: no data for Late").assertIsDisplayed()
         }
+
+    @Test
+    fun theNextRunOpensOnTheStoryTheLastOneShowed() {
+        val file = Files.createTempDirectory("kstage").resolve("state/manager.json")
+        runComposeUiTest {
+            setContent { Catalog(SampleRegistry, FileStore(file, ::error)) }
+            onNodeWithTag("story:sample/badge--broken").performClick()
+        }
+
+        runComposeUiTest {
+            setContent { Catalog(SampleRegistry, FileStore(file, ::error)) }
+
+            onNodeWithTag("story:sample/badge--broken").assertIsSelected()
+            onNodeWithText("Story \"sample/badge--broken\" failed: no data for Late").assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun aStateFileThatCannotBeUsedIsReportedAndTheCatalogStillOpens() {
+        val directory = Files.createTempDirectory("kstage")
+        val warnings = mutableListOf<String>()
+
+        // A directory where the file should be: it can be neither read nor replaced.
+        val store = FileStore(directory, warnings::add)
+        assertNull(store.load())
+        store.save("{}")
+
+        assertEquals(2, warnings.size, warnings.toString())
+        assertTrue(directory.isDirectory())
+    }
 }

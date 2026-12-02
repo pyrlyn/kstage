@@ -1,0 +1,112 @@
+package pyrlyn.kstage.manager
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import pyrlyn.kstage.core.StoryEntry
+import pyrlyn.kstage.runtime.StoryHost
+import pyrlyn.kstage.runtime.StoryHostState
+
+internal const val CANVAS_TAG = "canvas"
+internal const val HEADER_TAG = "story-header"
+
+/**
+ * The catalog: the sidebar with the stories of [state] next to the one that is picked, which
+ * runs in this process through [host].
+ */
+@Composable
+public fun Manager(
+    state: ManagerState,
+    host: StoryHostState,
+    modifier: Modifier = Modifier,
+) {
+    ManagerShell(state, modifier) { StoryHost(host, it.id) }
+}
+
+/**
+ * The manager around any way of showing a story. A client whose stories run elsewhere shows
+ * them through [story] as it can.
+ */
+@Composable
+internal fun ManagerShell(
+    state: ManagerState,
+    modifier: Modifier = Modifier,
+    dark: Boolean = isSystemInDarkTheme(),
+    story: @Composable (StoryEntry) -> Unit,
+) {
+    ManagerTheme(dark) {
+        val colors = ManagerTheme.colors
+        val searchFocus = remember { FocusRequester() }
+        Row(
+            modifier
+                .fillMaxSize()
+                .background(colors.window)
+                .onPreviewKeyEvent { event -> event.isSearchShortcut.also { if (it) searchFocus.requestFocus() } },
+        ) {
+            Sidebar(state, searchFocus, Modifier.width(SidebarWidth).fillMaxHeight())
+            Box(Modifier.width(Hairline).fillMaxHeight().background(colors.border))
+            Column(Modifier.fillMaxSize()) {
+                val shown = state.selectedStory
+                if (shown == null) {
+                    Label("This project has no stories yet.", Modifier.padding(Inset), color = colors.muted)
+                } else {
+                    StoryHeader(shown)
+                    Box(Modifier.fillMaxWidth().height(Hairline).background(colors.border))
+                    Box(Modifier.fillMaxSize().background(colors.canvas).testTag(CANVAS_TAG), Alignment.Center) { story(shown) }
+                }
+            }
+        }
+    }
+}
+
+/** Says which story is on show: where it is filed, its name, its state and its tags. */
+@Composable
+private fun StoryHeader(story: StoryEntry) {
+    val colors = ManagerTheme.colors
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .height(HeaderHeight)
+            .padding(horizontal = Inset)
+            .testTag(HEADER_TAG),
+        Arrangement.spacedBy(HeaderGap),
+        Alignment.CenterVertically,
+    ) {
+        Label(story.title.segments.joinToString(" / "), color = colors.muted)
+        Label(story.name, style = ManagerType.strong)
+        StateMark(story, colors.of(story.state))
+        Label(story.tags.joinToString(" ") { "#$it" }, Modifier.weight(1f), ManagerType.small, colors.muted)
+    }
+}
+
+/** Ctrl+K, or Cmd+K on a Mac, goes to the search field from anywhere in the manager. */
+private val KeyEvent.isSearchShortcut: Boolean
+    get() = type == KeyEventType.KeyDown && key == Key.K && (isCtrlPressed || isMetaPressed)
+
+private val SidebarWidth = 280.dp
+private val HeaderHeight = 40.dp
+private val HeaderGap = 8.dp
