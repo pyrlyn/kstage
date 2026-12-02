@@ -22,6 +22,4 @@ Scope (`research.md` §3.2, §3.3 and §7, phase 0):
 
 Done when a sample design system can be browsed and its properties edited live in the desktop app, and the telemetry shows a property change rendering in under 100 ms.
 
-Needs a GitHub home before its first pull request; that is an open decision in `plan/README.md`.
-
 Check: run the desktop app against the sample project, change each kind of control, and read the render time from the telemetry.

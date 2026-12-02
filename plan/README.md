@@ -1,5 +1,7 @@
 # KStage
 
+https://github.com/pyrlyn/kstage
+
 A UI component explorer and testbed for Kotlin Multiplatform: a catalog of components and pages in isolation, live property controls, pure UI tests, and remote agents that render on a device and stream the image back.
 
 ## Where the plan comes from
@@ -27,12 +29,12 @@ T1 blocks everything else. T3, T4 and T5 do not depend on each other and can run
 - **Story discovery: KSP2 with a delegate DSL** (`research.md` §3.3). Stories are declared with property delegates, and a KSP2 processor generates the index and the per-target registry. KStage ships no Kotlin compiler plugin, because one has to be re-released for every Kotlin version.
 - **Versions: the latest stable Kotlin, Compose Multiplatform and Gradle.** Check them again when T1 starts and pin them in the version catalog. `research/kmp_compose_tooling.md` found Compose Multiplatform 1.13.0 with Kotlin 2.4.20; it did not check Gradle. Later bumps need the creator's permission.
 - **Licence: Apache-2.0.** The runtime and the Gradle plugin are added to other people's projects, and an agent is built together with the user's code, so the licence has to suit closed-source teams.
+- **Repository: `pyrlyn/kstage` on GitHub, public.**
 
 ## Open decisions
 
 The creator has not decided these yet.
 
-- **GitHub home.** The project has a local git repository and no remote. T1 needs one before its first pull request.
 - **Apple Developer Program.** A durable agent on a physical iPhone needs a paid team (`research.md` Q8). This affects T6 only.
 
 ## Findings that shape the plan
