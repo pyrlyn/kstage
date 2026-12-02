@@ -2,7 +2,7 @@
 status: in progress
 priority: P0
 complexity: 4
-readiness: 55%
+readiness: 62%
 agent: Claude Code / claude-fable-5-2
 ---
 
