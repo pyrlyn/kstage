@@ -106,6 +106,7 @@ An agent is installed on a desktop or a mobile device, physical or emulated, fro
 | [roadmap.md](roadmap.md) | Approved work not yet planned |
 | [ideas.md](ideas.md) | Ideas not yet approved |
 | [toolchain.md](toolchain.md) | Programs and packages used |
+| [design/](design/README.md) | The design of the catalog window, with links to its screens in Figma |
 
 ## License
 

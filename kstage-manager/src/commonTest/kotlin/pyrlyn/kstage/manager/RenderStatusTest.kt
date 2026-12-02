@@ -14,7 +14,7 @@ class RenderStatusTest {
 
     @Test
     fun aStoryNobodyChangedSaysSo() {
-        assertEquals(RenderStatus("Render: no arg changed yet", late = false), renderStatus(emptyList()))
+        assertEquals(RenderStatus("Render: no arg changed yet", late = false, measured = false), renderStatus(emptyList()))
     }
 
     @Test

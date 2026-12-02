@@ -1,21 +1,28 @@
 package pyrlyn.kstage.manager
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.clearText
@@ -27,8 +34,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -38,27 +50,36 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.drop
 
 internal const val SEARCH_TAG = "search"
+internal const val CLEAR_SEARCH_TAG = "clear-search"
 internal const val TREE_TAG = "tree"
 
-/** Where the user looks for a story: the search field, the tags to narrow by, and the tree. */
+/**
+ * Where the user looks for a story: the search field, the tags to narrow by, and the tree.
+ *
+ * @param windowButtons the room to leave above all of it for the buttons of a window that
+ * draws them over its content.
+ */
 @Composable
 internal fun Sidebar(
     state: ManagerState,
     searchFocus: FocusRequester,
     modifier: Modifier = Modifier,
+    windowButtons: Dp = 0.dp,
 ) {
     val treeFocus = remember { FocusRequester() }
-    Column(modifier.background(ManagerTheme.colors.sidebar)) {
-        Column(Modifier.padding(Inset), verticalArrangement = Arrangement.spacedBy(Inset)) {
-            Label("KStage", style = ManagerType.heading)
-            SearchField(state, searchFocus)
-            if (state.allTags.isNotEmpty()) TagFilter(state)
-        }
-        Tree(state, treeFocus, Modifier.fillMaxSize())
+    Column(modifier.background(ManagerTheme.colors.chrome).padding(Inset), Arrangement.spacedBy(SidebarGap)) {
+        if (windowButtons > 0.dp) Spacer(Modifier.height(windowButtons))
+        Label("KStage", style = ManagerType.heading)
+        SearchField(state, searchFocus)
+        if (state.allTags.isNotEmpty()) TagFilter(state)
+        Tree(state, treeFocus, Modifier.weight(1f).fillMaxWidth())
     }
     // The arrow keys work as soon as the window is up, without a click first.
     LaunchedEffect(treeFocus) { treeFocus.requestFocus() }
@@ -79,18 +100,58 @@ private fun SearchField(
                 // The tree is driven from here too: the user types, then walks the matches.
                 .onPreviewKeyEvent { state.navigate(it) }
                 .testTag(SEARCH_TAG),
-        textStyle = ManagerType.body.copy(color = colors.text),
+        textStyle = ManagerType.small.copy(color = colors.text),
         lineLimits = TextFieldLineLimits.SingleLine,
         cursorBrush = SolidColor(colors.accent),
         decorator = { field ->
-            FieldBox {
-                if (state.search.text.isEmpty()) Label("Search stories and tags", color = colors.muted)
-                field()
+            val empty = state.search.text.isEmpty()
+            FieldBox(fill = colors.fill, padding = SearchPadding) {
+                Row(horizontalArrangement = Arrangement.spacedBy(SearchGap), verticalAlignment = Alignment.CenterVertically) {
+                    SearchIcon(colors.muted)
+                    Box(Modifier.weight(1f)) {
+                        if (empty) Label("Search stories and tags", style = ManagerType.small, color = colors.ghost)
+                        field()
+                    }
+                    if (!empty) ClearSearch(colors.tertiary, state.search::clearText)
+                }
             }
         },
     )
     LaunchedEffect(state) {
         snapshotFlow { state.search.text.toString() }.drop(1).collect { state.highlightFirstMatch() }
+    }
+}
+
+@Composable
+private fun SearchIcon(color: Color) {
+    Canvas(Modifier.size(IconSize)) {
+        val stroke = Stroke(SearchStroke.toPx(), cap = StrokeCap.Round)
+        val lens = size.width * LENS
+        drawCircle(color, lens, Offset(size.width * LENS_AT, size.height * LENS_AT), style = stroke)
+        val from = size.width * (LENS_AT + LENS * DIAGONAL)
+        drawLine(color, Offset(from, from), Offset(size.width * HANDLE_END, size.height * HANDLE_END), stroke.width, StrokeCap.Round)
+    }
+}
+
+/** The cross at the end of the search field that empties it. */
+@Composable
+private fun ClearSearch(
+    color: Color,
+    onClick: () -> Unit,
+) {
+    Canvas(
+        Modifier
+            .size(IconSize)
+            // The caret stays in the field: the user clears and types on.
+            .focusProperties { canFocus = false }
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = "Clear" }
+            .testTag(CLEAR_SEARCH_TAG),
+    ) {
+        val near = size.width * CROSS
+        val far = size.width - near
+        drawLine(color, Offset(near, near), Offset(far, far), ClearStroke.toPx(), StrokeCap.Round)
+        drawLine(color, Offset(far, near), Offset(near, far), ClearStroke.toPx(), StrokeCap.Round)
     }
 }
 
@@ -115,12 +176,14 @@ internal fun Chip(
     Label(
         text,
         modifier
-            .clip(ChipShape)
-            .background(if (on) colors.accent else colors.hover)
+            .height(ChipHeight)
+            .clip(CircleShape)
+            .background(if (on) colors.selection else colors.fillChip)
             .toggleable(on, role = Role.Checkbox, onValueChange = onToggle)
-            .padding(ChipPadding),
-        ManagerType.small,
-        if (on) colors.onAccent else colors.text,
+            .padding(horizontal = ChipPadding)
+            .wrapContentHeight(),
+        ManagerType.captionBold,
+        if (on) colors.accentInk else colors.tertiary,
     )
 }
 
@@ -151,7 +214,7 @@ private fun Tree(
         if (rows.isEmpty()) {
             Label(
                 if (state.index.stories.isEmpty()) "No stories yet." else "No story matches.",
-                Modifier.padding(Inset),
+                Modifier.padding(EmptyPadding),
                 color = ManagerTheme.colors.muted,
             )
         }
@@ -193,6 +256,18 @@ private fun ManagerState.foldOn(event: KeyEvent): Boolean {
     return handled
 }
 
-private val ChipShape = RoundedCornerShape(10.dp)
+private val SidebarGap = 10.dp
+private val SearchPadding = 10.dp
+private val SearchGap = 8.dp
+private val IconSize = 16.dp
+private val SearchStroke = 1.2.dp
+private val ClearStroke = 2.dp
+private const val LENS = 0.28f
+private const val LENS_AT = 0.44f
+private const val DIAGONAL = 0.707f
+private const val HANDLE_END = 0.84f
+private const val CROSS = 0.31f
+private val ChipHeight = 18.dp
 private val ChipGap = 6.dp
-private val ChipPadding = 6.dp
+private val ChipPadding = 8.dp
+private val EmptyPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)

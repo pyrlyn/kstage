@@ -3,12 +3,15 @@ package pyrlyn.kstage.manager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
@@ -36,12 +39,12 @@ internal fun ActionsPanel(
 ) {
     val colors = ManagerTheme.colors
     val calls = log.entries.filter { it.story == story }.asReversed()
-    Column(modifier.background(colors.sidebar).testTag(ACTIONS_TAG)) {
+    Column(modifier.background(colors.chrome).testTag(ACTIONS_TAG)) {
         PanelHeader("Actions") {
-            if (calls.isNotEmpty()) TextButton("Clear", Modifier.testTag(CLEAR_ACTIONS_TAG)) { log.clear(story) }
+            if (calls.isNotEmpty()) OutlinedButton("Clear", Modifier.testTag(CLEAR_ACTIONS_TAG)) { log.clear(story) }
         }
         if (calls.isEmpty()) Label("Nothing reported yet.", Modifier.padding(Inset), color = colors.muted)
-        LazyColumn(Modifier.fillMaxWidth()) {
+        LazyColumn(Modifier.fillMaxWidth(), contentPadding = PaddingValues(top = RowPadding)) {
             items(calls, key = { it.sequence }) { ActionRow(it) }
         }
     }
@@ -52,14 +55,16 @@ private fun ActionRow(action: LoggedAction) {
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = Inset, vertical = RowPadding)
+            .height(RowHeight)
+            .padding(horizontal = Inset)
             // One node for a screen reader: the number and the call read together.
             .semantics(mergeDescendants = true) {}
             .testTag(actionTag(action.sequence)),
         Arrangement.spacedBy(Inset),
+        Alignment.CenterVertically,
     ) {
-        Label("#${action.sequence}", style = ManagerType.small, color = ManagerTheme.colors.muted)
-        Label(action.call.text(), Modifier.weight(1f))
+        Label("#${action.sequence}", style = ManagerType.caption, color = ManagerTheme.colors.muted)
+        Label(action.call.text(), Modifier.weight(1f), ManagerType.code)
     }
 }
 
@@ -68,3 +73,4 @@ internal fun ActionCall.text(): String =
     name + arguments.joinToString(prefix = "(", postfix = ")") { if (it is String) "\"$it\"" else display(it) }
 
 private val RowPadding = 4.dp
+private val RowHeight = 26.dp

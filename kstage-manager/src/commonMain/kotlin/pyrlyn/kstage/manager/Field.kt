@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -21,22 +22,30 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** The box every input of the manager sits in. */
+/**
+ * The box every input of the manager sits in.
+ *
+ * @param fill what is behind the input; the search field is one step darker than the rest.
+ */
 @Composable
 internal fun FieldBox(
     modifier: Modifier = Modifier,
+    fill: Color = ManagerTheme.colors.fillSubtle,
+    padding: Dp = FieldPadding,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val colors = ManagerTheme.colors
     Box(
         modifier
+            .height(FieldHeight)
             .clip(FieldShape)
-            .background(colors.field)
-            .border(Hairline, colors.border, FieldShape)
-            .padding(FieldPadding),
+            .background(fill)
+            .border(Hairline, ManagerTheme.colors.border, FieldShape)
+            .padding(horizontal = padding),
         Alignment.CenterStart,
         content = content,
     )
@@ -103,5 +112,6 @@ internal fun numberOrText(text: String): Any {
     return trimmed.toLongOrNull() ?: trimmed.toDoubleOrNull()?.takeIf { it.isFinite() } ?: text
 }
 
-private val FieldShape = RoundedCornerShape(6.dp)
+internal val FieldShape = RoundedCornerShape(6.dp)
+internal val FieldHeight = 28.dp
 private val FieldPadding = 8.dp
