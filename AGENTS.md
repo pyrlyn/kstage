@@ -6,9 +6,23 @@ If an `AGENTS.md` or `CLAUDE.md` exists higher in the tree, follow it too; on co
 
 ## Status
 
-Research only. There is no code and no Gradle build yet. The repository is `pyrlyn/kstage` on GitHub. The licence is Apache-2.0. `research.md` holds the report, and `research/` holds the notes behind it, each fact with its source.
+The Gradle build exists and has one module, `kstage-core`, which is still empty; the product code starts with T1.2. The repository is `pyrlyn/kstage` on GitHub. The licence is Apache-2.0. `research.md` holds the report, and `research/` holds the notes behind it, each fact with its source.
 
 The creator chose the stack: option A in `research.md` §5, where KStage renders stories itself and agents stream their own render. Stories are discovered with KSP2 and a delegate DSL, without a Kotlin compiler plugin. Decisions and the questions still open are in `plan/README.md`. Anything else in `research.md` is a recommendation until the creator confirms it.
+
+## Build
+
+```sh
+./gradlew build
+```
+
+It compiles, tests and lints every module for every target the host can build: jvm, wasmJs and android everywhere, iOS on macOS only. `mise install` provides the JDK. The Android SDK is found through `ANDROID_HOME`.
+
+The build includes the workspace's `shared-settings` package (repositories, ktlint, detekt). `settings.gradle.kts` finds it in a `packages/` directory above the repository, or where `SHARED_SETTINGS_DIR` points.
+
+Known issue: `shared-settings` writes its detekt config into `build/` while Gradle configures the build, so after `./gradlew clean` a build that reuses the configuration cache fails on `detekt` with a missing `detekt.yml`. Run that one build with `--no-configuration-cache`. The fix belongs in `shared-settings`.
+
+Every multiplatform library module is named `kstage-<role>` and applies the `kstage.kmp-library` convention plugin from `build-logic/`, which sets the targets, turns warnings into errors and adds the linters. Versions live in `gradle/libs.versions.toml`.
 
 ## Where things are
 
@@ -20,6 +34,8 @@ The creator chose the stack: option A in `research.md` §5, where KStage renders
 | `roadmap.md` | Approved work not yet in `plan/` |
 | `ideas.md` | Ideas the creator has not approved |
 | `toolchain.md` | Programs and packages the project uses |
+| `build-logic/` | Gradle convention plugins |
+| `kstage-core/` | The core module: story model, args, controls (from T1.2) |
 
 ## Product rules
 
