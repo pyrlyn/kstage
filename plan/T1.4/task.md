@@ -1,9 +1,9 @@
 ---
-status: todo
+status: in progress
 priority: P0
 complexity: 3
-readiness: 0%
-agent:
+readiness: 100%
+agent: Claude Code / claude-fable-5-2
 ---
 
 # T1.4. kstage-runtime: story host, decorators and action log
@@ -21,3 +21,11 @@ Done when a hand-written registry of two stories renders through `StoryHost` wit
 Needs T1.3.
 
 Check: Compose UI tests assert the decorator order, the logged actions and the error placeholder.
+
+## Execution plan
+
+1. `StoryRegistry.kt`: `RegisteredStory` (a story with its title, id, tags and decorators), the `StoryRegistry` interface, a list-backed registry and `Meta.registered(title, tags)`.
+2. `ActionLog.kt`: an observable log of the last calls, with their story, name, arguments and order.
+3. `StoryHost.kt`: `StoryHostState` (one running instance per story, the action log), `StoryHost`, the decorator chain, the failure placeholder.
+4. `DryRun.kt`: how a failing story is kept away from the composition that shows the others.
+5. Verify: `StoryRegistryTest` in common code; `StoryHostTest` as Compose UI tests on jvm; `./gradlew build`.

@@ -6,7 +6,7 @@ If an `AGENTS.md` or `CLAUDE.md` exists higher in the tree, follow it too; on co
 
 ## Status
 
-The Gradle build exists. `kstage-core` holds the story model and the index schema, and `kstage-runtime` the DSL that declares stories and the state of their args; there is no host, catalog or app yet (`plan/T1/task.md` lists what comes next). The repository is `pyrlyn/kstage` on GitHub. The licence is Apache-2.0. `research.md` holds the report, and `research/` holds the notes behind it, each fact with its source.
+The Gradle build exists. `kstage-core` holds the story model and the index schema, and `kstage-runtime` the DSL that declares stories, the state of their args and the `StoryHost` that shows one; there is no story discovery, catalog or app yet (`plan/T1/task.md` lists what comes next). The repository is `pyrlyn/kstage` on GitHub. The licence is Apache-2.0. `research.md` holds the report, and `research/` holds the notes behind it, each fact with its source.
 
 The creator chose the stack: option A in `research.md` §5, where KStage renders stories itself and agents stream their own render. Stories are discovered with KSP2 and a delegate DSL, without a Kotlin compiler plugin. Decisions and the questions still open are in `plan/README.md`. Anything else in `research.md` is a recommendation until the creator confirms it.
 
@@ -36,7 +36,7 @@ Every multiplatform library module is named `kstage-<role>` and applies the `kst
 | `toolchain.md` | Programs and packages the project uses |
 | `build-logic/` | Gradle convention plugins |
 | `kstage-core/` | The story model and the index schema; no Compose dependency |
-| `kstage-runtime/` | The story DSL (`Meta`, `story`, `arg`, `action`) and the state of a running story |
+| `kstage-runtime/` | The story DSL (`Meta`, `story`, `arg`, `action`), the state of a running story, the registry interface, `StoryHost` and the action log |
 | `config/detekt/` | The project's detekt overrides |
 
 ## Product rules

@@ -2,6 +2,7 @@ package pyrlyn.kstage.runtime
 
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -22,6 +23,10 @@ public class ArgsState internal constructor() {
     // story that declares it.
     private val byName = mutableMapOf<String, Arg<*>>()
 
+    /** Goes up each time a value is set or reset. A host reads it to learn that the story changed. */
+    internal var version by mutableIntStateOf(0)
+        private set
+
     /** The declared args, in the order the story declares them. */
     public val all: List<Arg<*>> get() = declared
 
@@ -40,16 +45,19 @@ public class ArgsState internal constructor() {
     ) {
         val arg = this[name] ?: throw ArgRejectedException(name, "the story has no arg \"$name\"")
         arg.set(value)
+        version++
     }
 
     /** Puts the arg [name] back to the default its declaration gives; unknown names are ignored. */
     public fun reset(name: String) {
         this[name]?.reset()
+        version++
     }
 
     /** Puts every arg back to its default. */
     public fun resetAll() {
         declared.forEach { it.reset() }
+        version++
     }
 
     /** As [get], without subscribing the composable that calls it. */

@@ -8,3 +8,4 @@ Not approved. Nothing here moves to `roadmap.md` or `plan/` without the creator'
 - **Code view.** Show a story's source next to it. Storytale gets this from a compiler plugin; KStage would need its own way (`research.md` Q9).
 - **Media over QUIC transport.** Replace WebSocket framing or WebRTC once the IETF draft is final and browsers ship it (`research.md` Q7).
 - **Story fixtures.** A small library of fake data generators for stories, if no maintained multiplatform one turns up (`research/kmp_compose_tooling.md`, gaps).
+- **Story isolation.** Run each story in a scene of its own with its own recomposer, so that an exception during recomposition, layout or drawing is contained too. `StoryHost` only checks that a story composes before showing it (`plan/T1.4/done.md`). On desktop a `ComposePanel` with an `exceptionHandler` would do it; other targets need their own way.
