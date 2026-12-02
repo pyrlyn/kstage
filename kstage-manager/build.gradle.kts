@@ -9,6 +9,8 @@ kotlin {
         commonMain.dependencies {
             api(project(":kstage-runtime"))
             implementation(libs.compose.foundation)
+            // The colour wheel and its sliders, for the control of a colour arg.
+            implementation(libs.colorpicker.compose)
         }
         // Compose UI tests run on the desktop toolkit, headless.
         jvmTest.dependencies {

@@ -1,9 +1,9 @@
 ---
-status: todo
+status: in progress
 priority: P0
 complexity: 3
-readiness: 0%
-agent:
+readiness: 100%
+agent: Claude Code / claude-fable-5-2
 ---
 
 # T1.9. Controls panel
@@ -20,3 +20,13 @@ Done when every arg of the sample's stories can be changed from the panel and th
 Needs T1.8.
 
 Check: UI tests change each control kind and assert the rendered story; invalid input leaves the story unchanged.
+
+## Execution plan
+
+1. Look for a ready colour picker and for controls that can be reused; decide what is written here.
+2. `kstage-manager`: `ControlsPanel` next to the canvas, built from `ArgsState.all` of the story on show. One control for each `Control` kind: text field, switch, select, number field, range slider with a number field, colour (hex field and wheel), alignment (three segments or the nine-point grid), and a read-only row with the type.
+3. Input goes to the arg through `ArgsState.set`; a value the arg turns down is shown under the control with the reason the arg gives, and the story keeps its value. Reset for one arg and for all.
+4. Tests: the pure parts (hex codes, range steps, number text) in `commonTest`; UI tests in `jvmTest` that change each control kind and read the rendered story, and that check invalid input leaves it unchanged; one test of the desktop catalog.
+5. `AGENTS.md`, `README.md`, `toolchain.md`, the closing report.
+
+Verify: `./gradlew build`; `./gradlew -p samples/design-system build kstageIndex`; the panel rendered to images in both themes and looked at.

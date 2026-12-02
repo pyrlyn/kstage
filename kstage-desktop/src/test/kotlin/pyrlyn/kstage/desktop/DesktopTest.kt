@@ -7,6 +7,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
 import pyrlyn.kstage.core.ArgSpec
 import pyrlyn.kstage.core.ArgType
@@ -89,6 +90,17 @@ class DesktopTest {
 
             onNodeWithTag("story:sample/badge--broken").performClick()
             onNodeWithText("Story \"sample/badge--broken\" failed: no data for Late").assertIsDisplayed()
+        }
+
+    @Test
+    fun anArgChangedInThePanelChangesTheStoryInTheCatalog() =
+        runComposeUiTest {
+            setContent { Catalog(SampleRegistry) }
+
+            onNodeWithTag("control:label").performTextReplacement("Hot")
+            onNodeWithTag("control:count").performTextReplacement("5")
+
+            onNodeWithText("Hot 5").assertIsDisplayed()
         }
 
     @Test

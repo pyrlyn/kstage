@@ -83,14 +83,7 @@ private fun SearchField(
         lineLimits = TextFieldLineLimits.SingleLine,
         cursorBrush = SolidColor(colors.accent),
         decorator = { field ->
-            Box(
-                Modifier
-                    .clip(FieldShape)
-                    .background(colors.field)
-                    .border(Hairline, colors.border, FieldShape)
-                    .padding(FieldPadding),
-                contentAlignment = Alignment.CenterStart,
-            ) {
+            FieldBox {
                 if (state.search.text.isEmpty()) Label("Search stories and tags", color = colors.muted)
                 field()
             }
@@ -193,8 +186,6 @@ private fun ManagerState.foldOn(event: KeyEvent): Boolean {
 
 internal val Inset = 12.dp
 internal val Hairline = 1.dp
-private val FieldShape = RoundedCornerShape(6.dp)
-private val FieldPadding = 8.dp
 private val ChipShape = RoundedCornerShape(10.dp)
 private val ChipGap = 6.dp
 private val ChipPadding = 6.dp
