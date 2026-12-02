@@ -119,11 +119,9 @@ internal fun ControlsPanel(
     val controls = remember(args) { ControlsState(args) }
     val colors = ManagerTheme.colors
     Column(modifier.background(colors.sidebar).testTag(CONTROLS_TAG)) {
-        Row(Modifier.fillMaxWidth().height(HeaderHeight).padding(horizontal = Inset), verticalAlignment = Alignment.CenterVertically) {
-            Label("Controls", Modifier.weight(1f), ManagerType.strong)
+        PanelHeader("Controls") {
             if (controls.changed) TextButton("Reset all", Modifier.testTag(RESET_ALL_TAG), controls::resetAll)
         }
-        Box(Modifier.fillMaxWidth().height(Hairline).background(colors.border))
         if (args.all.isEmpty()) Label("This story has no args.", Modifier.padding(Inset), color = colors.muted)
         Column(Modifier.verticalScroll(rememberScrollState()).padding(Inset), Arrangement.spacedBy(ArgGap)) {
             // A reset starts every row again, so that no input keeps text the reset has undone.
@@ -160,10 +158,10 @@ private fun ArgControl(
     val name = arg.spec.name
     val input = Modifier.testTag(ControlTag.input(name))
     when (val control = arg.spec.control) {
-        Control.Text -> ValueField(arg, arg.value.toString(), input.fillMaxWidth(), offer)
+        Control.Text -> ValueField(arg::value, arg.value.toString(), input.fillMaxWidth(), offer)
         Control.Switch -> SwitchControl(arg.value == true, input, offer)
         Control.Select -> SelectControl(name, (arg.spec.type as? ArgType.Enum)?.options.orEmpty(), display(arg.value), offer)
-        Control.Number -> ValueField(arg, arg.value.toString(), input.fillMaxWidth()) { offer(numberOrText(it)) }
+        Control.Number -> ValueField(arg::value, arg.value.toString(), input.fillMaxWidth()) { offer(numberOrText(it)) }
         is Control.Range -> RangeControl(arg, control, offer)
         Control.Color -> ColorControl(arg, offer)
         Control.Alignment -> AlignmentControl(arg, offer)

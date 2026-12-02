@@ -58,7 +58,8 @@ class ManagerStateTest {
 
     @Test
     fun aSavedStateThatCannotBeReadIsReportedAndIgnored() {
-        for (broken in listOf("not json", """{"selected":""}""", """{"collapsed":3}""")) {
+        val unknownBackground = """{"canvas":{"kit/button--default":{"background":"Plaid"}}}"""
+        for (broken in listOf("not json", """{"selected":""}""", """{"collapsed":3}""", unknownBackground)) {
             val warnings = mutableListOf<String>()
 
             val state = ManagerState(Index, MemoryStore(broken), warnings::add)
@@ -73,6 +74,45 @@ class ManagerStateTest {
         val state = ManagerState(Index, MemoryStore("""{"selected":"kit/button--loading","later":{"zoom":2}}"""))
 
         assertEquals(ButtonLoading, state.selected)
+    }
+
+    @Test
+    fun theCanvasSettingsOfEachStorySurviveARestart() {
+        val store = MemoryStore()
+        val first = ManagerState(Index, store)
+        val dark = CanvasSettings(CanvasBackground.Dark, grid = true, gridStep = 16, position = CanvasPosition.Top, zoom = 150)
+        first.canvas.change(Inbox, dark)
+        first.canvas.change(ButtonLoading, CanvasSettings(CanvasBackground.Custom, custom = 0x80112233.toInt()))
+
+        val second = ManagerState(Index, store)
+
+        assertEquals(dark, second.canvas.of(Inbox))
+        assertEquals(0x80112233.toInt(), second.canvas.of(ButtonLoading).custom)
+        assertEquals(CanvasSettings(), second.canvas.of(StoryId("kit/button--default")))
+    }
+
+    @Test
+    fun canvasSettingsPutBackToTheDefaultAreNotKept() {
+        val store = MemoryStore()
+        val state = ManagerState(Index, store)
+        state.canvas.change(Inbox, CanvasSettings(zoom = 200))
+        assertEquals(setOf(Inbox), state.canvas.kept.keys)
+
+        state.canvas.change(Inbox, CanvasSettings())
+
+        assertEquals(emptyMap(), state.canvas.kept)
+        assertEquals(emptyMap(), ManagerState(Index, store).canvas.kept)
+    }
+
+    @Test
+    fun savedCanvasSettingsTheToolbarDoesNotOfferGoBackToTheDefault() {
+        val saved =
+            """{"canvas":{"kit/gone--default":{"zoom":200},""" +
+                """"kit/button--loading":{"background":"Dark","zoom":7,"gridStep":-3}}}"""
+
+        val state = ManagerState(Index, MemoryStore(saved))
+
+        assertEquals(mapOf(ButtonLoading to CanvasSettings(CanvasBackground.Dark)), state.canvas.kept)
     }
 
     @Test

@@ -1,15 +1,23 @@
 package pyrlyn.kstage.manager
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import pyrlyn.kstage.core.StoryState
 
@@ -24,9 +32,6 @@ internal interface ManagerColors {
     val onAccent: Color
     val hover: Color
     val field: Color
-
-    /** Behind a story. Light in both themes: most components are drawn for a light page. */
-    val canvas: Color
 
     val loading: Color
     val empty: Color
@@ -53,7 +58,6 @@ private object LightColors : ManagerColors {
     override val onAccent = Color(0xFFFFFFFF)
     override val hover = Color(0xFFE9E9EC)
     override val field = Color(0xFFFFFFFF)
-    override val canvas = Color(0xFFFFFFFF)
     override val loading = Color(0xFF1F6FB5)
     override val empty = Color(0xFF6E6E73)
     override val error = Color(0xFFB3261E)
@@ -70,7 +74,6 @@ private object DarkColors : ManagerColors {
     override val onAccent = Color(0xFFFFFFFF)
     override val hover = Color(0xFF2E2E32)
     override val field = Color(0xFF1C1C1E)
-    override val canvas = Color(0xFFFFFFFF)
     override val loading = Color(0xFF6DB3F2)
     override val empty = Color(0xFFA1A1A8)
     override val error = Color(0xFFFF8A80)
@@ -111,3 +114,26 @@ internal fun Label(
 ) {
     BasicText(text, modifier, style, overflow = TextOverflow.Ellipsis, maxLines = 1, color = { color })
 }
+
+/** The line between two parts of the manager that are one above the other. */
+@Composable
+internal fun Rule(modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxWidth().height(Hairline).background(ManagerTheme.colors.border))
+}
+
+/** The top of a panel: what it is, and to the right of that the [button] that acts on all of it. */
+@Composable
+internal fun PanelHeader(
+    title: String,
+    button: @Composable () -> Unit = {},
+) {
+    Row(Modifier.fillMaxWidth().height(HeaderHeight).padding(horizontal = Inset), verticalAlignment = Alignment.CenterVertically) {
+        Label(title, Modifier.weight(1f), ManagerType.strong)
+        button()
+    }
+    Rule()
+}
+
+internal val Inset = 12.dp
+internal val Hairline = 1.dp
+internal val HeaderHeight = 40.dp

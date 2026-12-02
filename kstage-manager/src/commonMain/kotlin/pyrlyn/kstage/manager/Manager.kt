@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,16 +29,15 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import pyrlyn.kstage.core.StoryEntry
-import pyrlyn.kstage.runtime.ArgsState
 import pyrlyn.kstage.runtime.StoryHost
 import pyrlyn.kstage.runtime.StoryHostState
 
-internal const val CANVAS_TAG = "canvas"
 internal const val HEADER_TAG = "story-header"
 
 /**
- * The catalog: the sidebar with the stories of [state], the one that is picked, which runs in
- * this process through [host], and the panel that edits its args.
+ * The catalog: the sidebar with the stories of [state] and the one that is picked, which runs in
+ * this process through [host], on the canvas, with the panel that edits its args and the panel
+ * that lists what it reported.
  */
 @Composable
 public fun Manager(
@@ -45,22 +45,22 @@ public fun Manager(
     host: StoryHostState,
     modifier: Modifier = Modifier,
 ) {
-    ManagerShell(state, modifier, args = { host.instance(it.id)?.args }) { StoryHost(host, it.id) }
+    ManagerShell(state, modifier, host = host) { StoryHost(host, it.id) }
 }
 
 /**
  * The manager around any way of showing a story. A client whose stories run elsewhere shows
  * them through [story] as it can.
  *
- * @param args the args of a story for the controls panel; the panel is left out for a story
- * that gives none.
+ * @param host where the stories run when they run in this process: the panels show its args
+ * and its action log. Without it there are no panels.
  */
 @Composable
 internal fun ManagerShell(
     state: ManagerState,
     modifier: Modifier = Modifier,
     dark: Boolean = isSystemInDarkTheme(),
-    args: (StoryEntry) -> ArgsState? = { null },
+    host: StoryHostState? = null,
     story: @Composable (StoryEntry) -> Unit,
 ) {
     ManagerTheme(dark) {
@@ -80,13 +80,20 @@ internal fun ManagerShell(
                     Label("This project has no stories yet.", Modifier.padding(Inset), color = colors.muted)
                 } else {
                     StoryHeader(shown)
-                    Box(Modifier.fillMaxWidth().height(Hairline).background(colors.border))
-                    Box(Modifier.fillMaxSize().background(colors.canvas).testTag(CANVAS_TAG), Alignment.Center) { story(shown) }
+                    Rule()
+                    // The toolbar starts again with each story: text typed in it is about that story.
+                    key(shown.id) { CanvasToolbar(state.canvas, shown.id) }
+                    Rule()
+                    Canvas(state.canvas.of(shown.id), Modifier.weight(1f).fillMaxWidth()) { story(shown) }
+                    host?.let {
+                        Rule()
+                        ActionsPanel(it.actions, shown.id, Modifier.fillMaxWidth().height(ActionsHeight))
+                    }
                 }
             }
-            shown?.let(args)?.let { shownArgs ->
+            shown?.let { host?.instance(it.id) }?.let { running ->
                 Box(Modifier.width(Hairline).fillMaxHeight().background(colors.border))
-                ControlsPanel(shownArgs, Modifier.width(PanelWidth).fillMaxHeight())
+                ControlsPanel(running.args, Modifier.width(PanelWidth).fillMaxHeight())
             }
         }
     }
@@ -118,5 +125,5 @@ private val KeyEvent.isSearchShortcut: Boolean
 
 private val SidebarWidth = 280.dp
 private val PanelWidth = 300.dp
-internal val HeaderHeight = 40.dp
+private val ActionsHeight = 180.dp
 private val HeaderGap = 8.dp

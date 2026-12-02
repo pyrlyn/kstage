@@ -40,6 +40,9 @@ kotlin {
             implementation(kotlin("test"))
             // The off-screen renderer that kstageIndex uses; the test renders the stories with it.
             implementation("pyrlyn.kstage:kstage-desktop")
+            // The catalog itself, for the test that uses a story as a user would.
+            implementation("pyrlyn.kstage:kstage-manager")
+            implementation(libs.compose.ui.test)
         }
     }
 }

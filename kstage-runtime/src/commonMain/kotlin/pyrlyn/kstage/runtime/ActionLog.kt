@@ -37,6 +37,11 @@ public class ActionLog(
         logged.clear()
     }
 
+    /** Drops the calls of [story] and keeps those of the other stories. Numbering goes on here too. */
+    public fun clear(story: StoryId) {
+        logged.removeAll { it.story == story }
+    }
+
     public companion object {
         public const val DEFAULT_CAPACITY: Int = 200
     }

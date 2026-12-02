@@ -23,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
-import pyrlyn.kstage.runtime.Arg
 
 /** The box every input of the manager sits in. */
 @Composable
@@ -44,12 +43,15 @@ internal fun FieldBox(
 }
 
 /**
- * A text input for the value of [arg]. [text] is that value as the field writes it, and [onEdit]
- * gets what the user types, whether it makes a value or not.
+ * A text input for a value kept elsewhere. [text] is that value as the field writes it, and
+ * [onEdit] gets what the user types, whether it makes a value or not.
+ *
+ * @param value reads the value where it is kept. It is called right after [onEdit] too, so it
+ * has to read the state itself and not a copy taken when the field was composed.
  */
 @Composable
 internal fun ValueField(
-    arg: Arg<*>,
+    value: () -> Any?,
     text: String,
     modifier: Modifier = Modifier,
     onEdit: (String) -> Unit,
@@ -57,17 +59,18 @@ internal fun ValueField(
     val colors = ManagerTheme.colors
     val field = remember { TextFieldState(text) }
     val edit by rememberUpdatedState(onEdit)
-    // The value the text of this field stands for. An arg that holds another one was changed
+    val read by rememberUpdatedState(value)
+    // The value the text of this field stands for. When another one is kept, it was changed
     // from elsewhere and the field shows that. While the two agree the user's text is left
     // alone: "1." is not rewritten to "1.0" under the caret.
-    var own by remember { mutableStateOf(arg.value) }
+    var own by remember { mutableStateOf(value()) }
     // What this field wrote itself, the text it starts with included: that is not the user's
-    // input, and handing it on would set the arg to the value it has.
+    // input, and handing it on would set the value to the one it has.
     var written by remember { mutableStateOf<String?>(text) }
-    val value = arg.value
-    LaunchedEffect(value) {
-        if (value != own) {
-            own = value
+    val kept = value()
+    LaunchedEffect(kept) {
+        if (kept != own) {
+            own = kept
             if (field.text.toString() != text) {
                 written = text
                 field.setTextAndPlaceCursorAtEnd(text)
@@ -78,7 +81,7 @@ internal fun ValueField(
         snapshotFlow { field.text.toString() }.collect { typed ->
             if (typed != written) edit(typed)
             written = null
-            own = arg.value
+            own = read()
         }
     }
     BasicTextField(
