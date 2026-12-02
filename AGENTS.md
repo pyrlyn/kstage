@@ -6,7 +6,7 @@ If an `AGENTS.md` or `CLAUDE.md` exists higher in the tree, follow it too; on co
 
 ## Status
 
-The Gradle build exists. `kstage-core` holds the story model and the index schema; nothing renders a story yet (`plan/T1/task.md` lists what comes next). The repository is `pyrlyn/kstage` on GitHub. The licence is Apache-2.0. `research.md` holds the report, and `research/` holds the notes behind it, each fact with its source.
+The Gradle build exists. `kstage-core` holds the story model and the index schema, and `kstage-runtime` the DSL that declares stories and the state of their args; there is no host, catalog or app yet (`plan/T1/task.md` lists what comes next). The repository is `pyrlyn/kstage` on GitHub. The licence is Apache-2.0. `research.md` holds the report, and `research/` holds the notes behind it, each fact with its source.
 
 The creator chose the stack: option A in `research.md` §5, where KStage renders stories itself and agents stream their own render. Stories are discovered with KSP2 and a delegate DSL, without a Kotlin compiler plugin. Decisions and the questions still open are in `plan/README.md`. Anything else in `research.md` is a recommendation until the creator confirms it.
 
@@ -22,7 +22,7 @@ The build includes the workspace's `shared-settings` package (repositories, ktli
 
 Known issue: `shared-settings` writes its detekt config into `build/` while Gradle configures the build, so after `./gradlew clean` a build that reuses the configuration cache fails on `detekt` with a missing `detekt.yml`. Run that one build with `--no-configuration-cache`. The fix belongs in `shared-settings`.
 
-Every multiplatform library module is named `kstage-<role>` and applies the `kstage.kmp-library` convention plugin from `build-logic/`, which sets the targets, turns warnings into errors and adds the linters. Versions live in `gradle/libs.versions.toml`.
+Every multiplatform library module is named `kstage-<role>` and applies the `kstage.kmp-library` convention plugin from `build-logic/`, which sets the targets, turns warnings into errors and adds the linters. A module that declares or calls composables applies `kstage.compose-library` instead; its tests are compiled for wasmJs and not run there, because Compose UI on wasmJs needs a browser. Versions live in `gradle/libs.versions.toml`.
 
 ## Where things are
 
@@ -36,6 +36,8 @@ Every multiplatform library module is named `kstage-<role>` and applies the `kst
 | `toolchain.md` | Programs and packages the project uses |
 | `build-logic/` | Gradle convention plugins |
 | `kstage-core/` | The story model and the index schema; no Compose dependency |
+| `kstage-runtime/` | The story DSL (`Meta`, `story`, `arg`, `action`) and the state of a running story |
+| `config/detekt/` | The project's detekt overrides |
 
 ## Product rules
 

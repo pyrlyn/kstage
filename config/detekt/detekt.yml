@@ -1,0 +1,5 @@
+# Overrides on top of the shared-settings and default detekt config.
+naming:
+  FunctionNaming:
+    # Compose names its UI functions like types.
+    ignoreAnnotated: ['Composable']

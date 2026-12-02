@@ -2,7 +2,7 @@
 
 Versions are pinned in `gradle/libs.versions.toml`, `gradle/wrapper/gradle-wrapper.properties` and `mise.toml`, not here. A row is added in the same change that introduces the program or package.
 
-The chosen stack is option A in `research.md` §5. Nothing from it is listed here until code uses it.
+The chosen stack is option A in `research.md` §5. A part of it is listed here once code uses it.
 
 ## Programs
 
@@ -22,6 +22,10 @@ The chosen stack is option A in `research.md` §5. Nothing from it is listed her
 | Kotlin Gradle plugin (`org.jetbrains.kotlin.multiplatform`) | local | https://github.com/JetBrains/kotlin | Kotlin Multiplatform targets and compilation |
 | Android Gradle plugin (`com.android.kotlin.multiplatform.library`) | local | https://developer.android.com/build | The android target of a multiplatform library |
 | Kotlin serialization compiler plugin (`org.jetbrains.kotlin.plugin.serialization`) | local | https://github.com/JetBrains/kotlin | Generates the serializers of the story model |
+| Compose Multiplatform Gradle plugin (`org.jetbrains.compose`) | local | https://github.com/JetBrains/compose-multiplatform | Sets up Compose for every target of a module |
+| Compose compiler plugin (`org.jetbrains.kotlin.plugin.compose`) | local | https://github.com/JetBrains/kotlin | Compiles `@Composable` functions |
+| Compose Multiplatform `runtime`, `ui`, `foundation` | local | https://github.com/JetBrains/compose-multiplatform | Stories are composables; colour and alignment args are Compose UI types |
+| Compose Multiplatform `ui-test` | local | https://github.com/JetBrains/compose-multiplatform | Compose UI tests, run on the desktop toolkit |
 | `kotlinx-serialization-json` | local | https://github.com/Kotlin/kotlinx.serialization | The JSON form of the story index |
 | `kotlin-test` | local | https://github.com/JetBrains/kotlin | Tests in common code |
 | `shared.settings` (workspace package `shared-settings`) | local, an included build | https://github.com/pyrlyn/packages | Plugin and dependency repositories, the optional remote build cache |

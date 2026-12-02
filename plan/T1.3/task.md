@@ -1,9 +1,9 @@
 ---
-status: todo
+status: in progress
 priority: P0
 complexity: 3
-readiness: 0%
-agent:
+readiness: 100%
+agent: Claude Code / claude-fable-5-2
 ---
 
 # T1.3. kstage-runtime: story DSL and args state
@@ -20,3 +20,12 @@ Done when a stories object written as in `research.md` §3.3 compiles in common 
 Needs T1.2.
 
 Check: Compose UI tests declare a story, change each kind of arg from outside and assert the new output; a wrong-typed value is rejected.
+
+## Execution plan
+
+1. Build: a `kstage.compose-library` convention plugin (the multiplatform one plus the Compose Gradle and compiler plugins) and the `kstage-runtime` module on top of `kstage-core`.
+2. `Meta.kt`: `Meta`, `story { }` with its property delegate, `Story`, `Decorator` (declared here because `Meta` and `story` take them; applying them is T1.4).
+3. `ArgsState.kt`: the observable arg values of one story instance, with set by name, reset and `ArgRejectedException`.
+4. `StoryScope.kt`: `arg(default, control)` for each inferred type and `action(name)`.
+5. `StoryInstance.kt`: one running story, its args and where its actions are reported.
+6. Verify: `MetaTest` in common code on every target; `StoryArgsTest` as Compose UI tests on jvm; `./gradlew build`.

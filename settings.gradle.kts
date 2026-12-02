@@ -31,3 +31,4 @@ rootProject.name = "kstage"
 
 // Modules are named kstage-<role>.
 include(":kstage-core")
+include(":kstage-runtime")
