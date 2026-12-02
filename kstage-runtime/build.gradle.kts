@@ -1,4 +1,5 @@
-// What a story is made of at run time: the DSL that declares one and the state of its args.
+// What a story is made of at run time: the DSL that declares one, the state of its args, and
+// the host that shows it.
 plugins {
     id("kstage.compose-library")
 }
@@ -10,11 +11,11 @@ kotlin {
             api(libs.compose.runtime)
             // Colour and alignment args are Compose UI types.
             api(libs.compose.ui)
+            implementation(libs.compose.foundation)
         }
         // Compose UI tests run on the desktop toolkit, headless.
         jvmTest.dependencies {
             implementation(libs.compose.ui.test)
-            implementation(libs.compose.foundation)
         }
     }
 }
