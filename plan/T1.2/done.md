@@ -1,6 +1,6 @@
 # T1.2. Done
 
-Pull request: https://github.com/pyrlyn/kstage/pull/2
+Pull request: https://github.com/pyrlyn/kstage/pull/3
 
 ## What was done
 
