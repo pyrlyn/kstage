@@ -6,7 +6,7 @@ If an `AGENTS.md` or `CLAUDE.md` exists higher in the tree, follow it too; on co
 
 ## Status
 
-The Gradle build exists and has one module, `kstage-core`, which is still empty; the product code starts with T1.2. The repository is `pyrlyn/kstage` on GitHub. The licence is Apache-2.0. `research.md` holds the report, and `research/` holds the notes behind it, each fact with its source.
+The Gradle build exists. `kstage-core` holds the story model and the index schema; nothing renders a story yet (`plan/T1/task.md` lists what comes next). The repository is `pyrlyn/kstage` on GitHub. The licence is Apache-2.0. `research.md` holds the report, and `research/` holds the notes behind it, each fact with its source.
 
 The creator chose the stack: option A in `research.md` §5, where KStage renders stories itself and agents stream their own render. Stories are discovered with KSP2 and a delegate DSL, without a Kotlin compiler plugin. Decisions and the questions still open are in `plan/README.md`. Anything else in `research.md` is a recommendation until the creator confirms it.
 
@@ -35,7 +35,7 @@ Every multiplatform library module is named `kstage-<role>` and applies the `kst
 | `ideas.md` | Ideas the creator has not approved |
 | `toolchain.md` | Programs and packages the project uses |
 | `build-logic/` | Gradle convention plugins |
-| `kstage-core/` | The core module: story model, args, controls (from T1.2) |
+| `kstage-core/` | The story model and the index schema; no Compose dependency |
 
 ## Product rules
 

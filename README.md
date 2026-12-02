@@ -6,7 +6,7 @@ KStage shows UI components and whole pages in isolation from business logic, wit
 
 ## Status
 
-Early stage. The Gradle build is in place and the first module, `kstage-core`, is still empty. [research.md](research.md) is the technical report: how Storybook, Widgetbook and JetBrains Storytale are built, a proposed architecture, stack options, risks and an MVP plan. The plan is tracked as tasks in [plan/](plan/README.md).
+Early stage. The Gradle build is in place and `kstage-core` defines the story model and the index; nothing renders a story yet. [research.md](research.md) is the technical report: how Storybook, Widgetbook and JetBrains Storytale are built, a proposed architecture, stack options, risks and an MVP plan. The plan is tracked as tasks in [plan/](plan/README.md).
 
 ## Build
 

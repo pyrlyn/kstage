@@ -45,6 +45,9 @@ kotlin {
     iosArm64()
     iosSimulatorArm64()
 
+    // Users compile against every module, so nothing becomes public by accident.
+    explicitApi()
+
     compilerOptions {
         allWarningsAsErrors.set(true)
     }
