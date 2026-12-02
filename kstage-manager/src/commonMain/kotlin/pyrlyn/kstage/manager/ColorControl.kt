@@ -79,7 +79,7 @@ internal fun ColorControl(
                 AlphaTile(Modifier, selectedColor = color, tileSize = TileSize)
             }
             // Text that is not a colour goes to the arg as it is, for the arg to say what is wrong.
-            ValueField(arg, color.toHex(), Modifier.weight(1f).testTag(ControlTag.input(name))) { offer(parseHex(it) ?: it) }
+            ValueField(arg::value, color.toHex(), Modifier.weight(1f).testTag(ControlTag.input(name))) { offer(parseHex(it) ?: it) }
         }
         if (open) Picker(color, Modifier.testTag(ControlTag.picker(name)), offer)
     }

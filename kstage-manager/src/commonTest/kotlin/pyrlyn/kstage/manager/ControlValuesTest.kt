@@ -3,6 +3,7 @@ package pyrlyn.kstage.manager
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import pyrlyn.kstage.core.Control
+import pyrlyn.kstage.runtime.ActionCall
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -86,5 +87,12 @@ class ControlValuesTest {
         assertEquals("Bottom", display(Alignment.Bottom))
         assertEquals("42", display(42))
         assertEquals("null", display(null))
+    }
+
+    @Test
+    fun aCallIsWrittenAsCodeWouldWriteIt() {
+        assertEquals("onClick()", ActionCall("onClick").text())
+        assertEquals("onPick(\"red\", 40, Large, null)", ActionCall("onPick", listOf("red", 40, Size.Large, null)).text())
+        assertEquals("onTint(#0000FF)", ActionCall("onTint", listOf(Color.Blue)).text())
     }
 }

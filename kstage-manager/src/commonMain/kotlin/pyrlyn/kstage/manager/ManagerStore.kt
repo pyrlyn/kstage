@@ -32,6 +32,7 @@ internal data class ManagerSnapshot(
     val selected: StoryId? = null,
     val collapsed: List<List<String>> = emptyList(),
     val tags: List<String> = emptyList(),
+    val canvas: Map<StoryId, CanvasSettings> = emptyMap(),
 )
 
 // A newer build may have written fields this one does not know.

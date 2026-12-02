@@ -208,7 +208,7 @@ private fun Segments(
 
 /** One point of the grid. The dot sits in the cell where the point sits in a box. */
 @Composable
-private fun Cell(
+internal fun Cell(
     tag: String,
     label: String,
     alignment: Alignment,

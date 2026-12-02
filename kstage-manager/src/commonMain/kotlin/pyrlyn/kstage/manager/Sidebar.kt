@@ -96,23 +96,32 @@ private fun SearchField(
 
 @Composable
 private fun TagFilter(state: ManagerState) {
-    val colors = ManagerTheme.colors
     FlowRow(horizontalArrangement = Arrangement.spacedBy(ChipGap), verticalArrangement = Arrangement.spacedBy(ChipGap)) {
         for (tag in state.allTags) {
-            val picked = tag in state.tags
-            Label(
-                tag,
-                Modifier
-                    .clip(ChipShape)
-                    .background(if (picked) colors.accent else colors.hover)
-                    .toggleable(picked, role = Role.Checkbox) { state.toggleTag(tag) }
-                    .padding(ChipPadding)
-                    .testTag("tag:$tag"),
-                ManagerType.small,
-                if (picked) colors.onAccent else colors.text,
-            )
+            Chip(tag, tag in state.tags, Modifier.testTag("tag:$tag")) { state.toggleTag(tag) }
         }
     }
+}
+
+/** A small label that is on or off. */
+@Composable
+internal fun Chip(
+    text: String,
+    on: Boolean,
+    modifier: Modifier = Modifier,
+    onToggle: (Boolean) -> Unit,
+) {
+    val colors = ManagerTheme.colors
+    Label(
+        text,
+        modifier
+            .clip(ChipShape)
+            .background(if (on) colors.accent else colors.hover)
+            .toggleable(on, role = Role.Checkbox, onValueChange = onToggle)
+            .padding(ChipPadding),
+        ManagerType.small,
+        if (on) colors.onAccent else colors.text,
+    )
 }
 
 @Composable
@@ -184,8 +193,6 @@ private fun ManagerState.foldOn(event: KeyEvent): Boolean {
     return handled
 }
 
-internal val Inset = 12.dp
-internal val Hairline = 1.dp
 private val ChipShape = RoundedCornerShape(10.dp)
 private val ChipGap = 6.dp
 private val ChipPadding = 6.dp

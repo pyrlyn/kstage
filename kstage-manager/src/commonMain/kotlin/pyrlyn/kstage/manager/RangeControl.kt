@@ -53,7 +53,11 @@ internal fun RangeControl(
     val value = (arg.value as? Number)?.toDouble() ?: range.min
     Row(horizontalArrangement = Arrangement.spacedBy(ControlGap), verticalAlignment = Alignment.CenterVertically) {
         Slider(range, value, Modifier.weight(1f).testTag(ControlTag.slider(name)), offer)
-        ValueField(arg, arg.value.toString(), Modifier.width(NumberWidth).testTag(ControlTag.input(name))) { offer(numberOrText(it)) }
+        ValueField(
+            arg::value,
+            arg.value.toString(),
+            Modifier.width(NumberWidth).testTag(ControlTag.input(name)),
+        ) { offer(numberOrText(it)) }
     }
 }
 

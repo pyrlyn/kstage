@@ -11,9 +11,10 @@ import pyrlyn.kstage.core.StoryId
 import pyrlyn.kstage.core.StoryIndex
 
 /**
- * What the manager shows of [index]: the story that is picked, the groups that are folded and
- * what the sidebar is narrowed to. The pick, the folded groups and the tags are written to
- * [store] as they change and read back by the next run; the search text is not kept.
+ * What the manager shows of [index]: the story that is picked, the groups that are folded,
+ * what the sidebar is narrowed to and how the canvas shows each story. The pick, the folded
+ * groups, the tags and the canvas settings are written to [store] as they change and read back
+ * by the next run; the search text is not kept.
  *
  * @param warn told when the stored state cannot be used. The manager then starts without it.
  */
@@ -33,6 +34,10 @@ public class ManagerState(
 
     internal var collapsed: Set<List<String>> by mutableStateOf(restored.collapsed.toSet())
         private set
+
+    /** How the canvas shows each story. Settings of a story the project no longer has are dropped. */
+    internal val canvas: CanvasState =
+        CanvasState(restored.canvas.filterKeys { story(it) != null }.mapValues { it.value.usable() }) { save() }
 
     /**
      * The story on show: the one picked in the last run when the project still has it, else the
@@ -111,6 +116,6 @@ public class ManagerState(
     private fun story(id: StoryId?): StoryEntry? = index.stories.firstOrNull { it.id == id }
 
     private fun save() {
-        store.keep(ManagerSnapshot(selected, collapsed.toList(), tags.toList()))
+        store.keep(ManagerSnapshot(selected, collapsed.toList(), tags.toList(), canvas.kept))
     }
 }
