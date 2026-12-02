@@ -6,7 +6,7 @@ KStage shows UI components and whole pages in isolation from business logic, wit
 
 ## Status
 
-Early stage. The Gradle build is in place and `kstage-core` defines the story model and the index, `kstage-runtime` the Kotlin DSL that declares stories and the host that renders one, `kstage-ksp` finds the stories at build time, and a Gradle plugin wires them into a project; a desktop app browses them: a tree of the stories, search, a tag filter, the picked story on a canvas with a choice of background, a grid, position and zoom, a controls panel that changes the story's properties while it runs,, an actions panel that lists the callbacks the story called, and a status line with the time a changed property took to show. The app runs under Compose Hot Reload, so a change in a story's code shows without a restart. [research.md](research.md) is the technical report: how Storybook, Widgetbook and JetBrains Storytale are built, a proposed architecture, stack options, risks and an MVP plan. The plan is tracked as tasks in [plan/](plan/README.md).
+Early stage. The Gradle build is in place and `kstage-core` defines the story model and the index, `kstage-runtime` the Kotlin DSL that declares stories and the host that renders one, `kstage-ksp` finds the stories at build time, and a Gradle plugin wires them into a project; a desktop app browses them: a tree of the stories, search, a tag filter, the picked story on a canvas with a choice of background, a grid, position and zoom, a controls panel that changes the story's properties while it runs, an actions panel that lists the callbacks the story called, and a status line with the time a changed property took to show. The app runs under Compose Hot Reload, so a change in a story's code shows without a restart. [research.md](research.md) is the technical report: how Storybook, Widgetbook and JetBrains Storytale are built, a proposed architecture, stack options, risks and an MVP plan. The plan is tracked as tasks in [plan/](plan/README.md).
 
 ## Use it in a project
 
@@ -65,9 +65,16 @@ Android has no stories source set yet. The plugin applies the Kotlin plugin's de
 This compiles, tests and lints every module for jvm, wasmJs and android, and for iOS on macOS. It needs:
 
 - a JDK, which `mise install` provides;
+- a display: the end-to-end tests of the Gradle plugin open the catalog's window. Where there is none, `xvfb-run -a ./gradlew build` gives the build one;
 - the Android SDK, found through `ANDROID_HOME`;
 - Xcode, for the iOS targets;
 - a checkout of [pyrlyn/packages](https://github.com/pyrlyn/packages) for the shared Gradle settings, either in a `packages/` directory above this repository or wherever `SHARED_SETTINGS_DIR` points.
+
+One test runs the catalog under hot reload, edits a story and waits for the open application to show the edit. It needs the home of a JetBrains Runtime, in the Gradle property `kstage.jbr` or in `KSTAGE_JBR`, and is skipped without it. `mise install` provides that runtime too:
+
+```sh
+KSTAGE_JBR="$(mise where java@jetbrains-25)" ./gradlew build
+```
 
 ## What it will do
 

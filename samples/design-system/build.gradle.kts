@@ -38,9 +38,10 @@ kotlin {
         }
         jvmTest.dependencies {
             implementation(kotlin("test"))
-            // The off-screen renderer that kstageIndex uses; the test renders the stories with it.
+            // The off-screen renderer that kstageIndex uses and the catalog as the window shows it:
+            // one test renders the stories with the first, another uses them through the second.
             implementation("pyrlyn.kstage:kstage-desktop")
-            // The catalog itself, for the test that uses a story as a user would.
+            // The manager on its own, for the test that times a change.
             implementation("pyrlyn.kstage:kstage-manager")
             implementation(libs.compose.ui.test)
         }

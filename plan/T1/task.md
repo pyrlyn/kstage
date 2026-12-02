@@ -39,6 +39,7 @@ The work is split into subtasks, each sized for one change. T1 closes when all o
 | T1.9 | Controls panel | T1.8 |
 | T1.10 | Canvas mode and actions panel | T1.8 |
 | T1.11 | Hot reload and render-time telemetry | T1.9 |
+| T1.12 | End-to-end tests | T1.11 |
 
 T1.4 and T1.5 can run in parallel, and so can T1.9 and T1.10.
 

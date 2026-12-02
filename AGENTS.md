@@ -18,6 +18,12 @@ The creator chose the stack: option A in `research.md` §5, where KStage renders
 
 It compiles, tests and lints every module for every target the host can build: jvm, wasmJs and android everywhere, iOS on macOS only. `mise install` provides the JDK. The Android SDK is found through `ANDROID_HOME`.
 
+The end-to-end tests are part of the build:
+
+- `EndToEndTest` in `kstage-gradle-plugin` builds a project that names the plugin as a user's project would, from `build/test-repo`, and runs `kstageRun` on it. The catalog opens its real window, so the build needs a display; CI runs it under `xvfb-run -a`. The system property `kstage.walk=true` makes the desktop app show every story in turn, print `KStage: <story> drawn in <time>` for each, and exit, with code 1 when a story was not drawn. Only tests set it.
+- Its hot reload test needs the home of a JetBrains Runtime in the Gradle property `kstage.jbr` or in `KSTAGE_JBR` (`mise where java@jetbrains-25`). Without it the test is skipped on a developer's machine and fails where `CI` is set.
+- `EndToEndTest` in the sample opens the catalog the window shows on the sample's generated registry and uses it as a user would. It renders off screen.
+
 The build includes the workspace's `shared-settings` package (repositories, ktlint, detekt). `settings.gradle.kts` finds it in a `packages/` directory above the repository, or where `SHARED_SETTINGS_DIR` points.
 
 Known issue: `shared-settings` writes its detekt config into `build/` while Gradle configures the build, so after `./gradlew clean` a build that reuses the configuration cache fails on `detekt` with a missing `detekt.yml`. Run that one build with `--no-configuration-cache`. The fix belongs in `shared-settings`.
@@ -54,9 +60,9 @@ The version of the build is in `gradle.properties`. The tests of the Gradle plug
 | `kstage-ksp/` | The KSP2 processor that generates the story registry; its tests run KSP on sample sources |
 | `kstage-ksp/fixture/` | A multiplatform project that uses the processor as a user's project does; not published |
 | `kstage-manager/` | The catalog's own UI in common Compose code, on Foundation: the sidebar tree, search, tag filter, the canvas a story is shown on with its toolbar, the controls panel, which has one control for each kind of arg (the colour wheel is `colorpicker-compose`), the actions panel, and the status line with the render times. `ManagerState` holds what the sidebar shows and the canvas settings of each story, and keeps them in a `ManagerStore`. Its UI tests run on a copy of the sample's index and on stories of their own |
-| `kstage-desktop/` | What the plugin runs on the JVM: the index writer and the desktop app, a window with the manager on stories that run in the same process |
-| `kstage-gradle-plugin/` | The Gradle plugin `pyrlyn.kstage`: the stories source set, the processor, `kstageIndex`, `kstageRun` (the desktop app; it keeps the selection in `build/kstage/manager.json`). `kstageRun` picks `kstageRunHot`, a run under Compose Hot Reload, or `kstageRunPlain` when the build cannot use it |
-| `samples/design-system/` | A sample project: a UI kit (theme, button, text field, card, contacts screen) and its stories, which cover every control kind and every state. Later checks render these stories. `RenderTimeTest` changes every arg of every story and fails when the median for a kind of control is over 100 ms |
+| `kstage-desktop/` | What the plugin runs on the JVM: the index writer and the desktop app, a window with the manager on stories that run in the same process. `Catalog` is what the window shows, public so that a test can open the same thing; `Walk.kt` is the walk through every story that the end-to-end test asks for |
+| `kstage-gradle-plugin/` | The Gradle plugin `pyrlyn.kstage`: the stories source set, the processor, `kstageIndex`, `kstageRun` (the desktop app; it keeps the selection in `build/kstage/manager.json`). `kstageRun` picks `kstageRunHot`, a run under Compose Hot Reload, or `kstageRunPlain` when the build cannot use it. `EndToEndTest` runs the whole chain on a fresh project, plain and under hot reload |
+| `samples/design-system/` | A sample project: a UI kit (theme, button, text field, card, contacts screen) and its stories, which cover every control kind and every state. Later checks render these stories. `EndToEndTest` goes through the catalog on them: search, tags, every kind of control, actions, canvas settings, the status line and a restart. `RenderTimeTest` changes every arg of every story and fails when the median for a kind of control is over 100 ms |
 | `config/detekt/` | The project's detekt overrides |
 
 ## Product rules
