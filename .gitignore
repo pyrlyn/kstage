@@ -1,0 +1,9 @@
+build/
+.gradle/
+.kotlin/
+kotlin-js-store/
+local.properties
+.idea/
+.DS_Store
+# rtok's worktrees
+.rtok/

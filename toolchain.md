@@ -1,6 +1,6 @@
 # KStage — toolchain
 
-The project has no code yet, so it uses no programs and no packages. The tables below are empty on purpose: a row is added in the same change that introduces the program or package.
+Versions are pinned in `gradle/libs.versions.toml`, `gradle/wrapper/gradle-wrapper.properties` and `mise.toml`, not here. A row is added in the same change that introduces the program or package.
 
 The chosen stack is option A in `research.md` §5. Nothing from it is listed here until code uses it.
 
@@ -8,8 +8,20 @@ The chosen stack is option A in `research.md` §5. Nothing from it is listed her
 
 | Program | How to install | Why here | Source |
 | --- | --- | --- | --- |
+| JDK (Temurin) | mise (`mise.toml`) | Runs Gradle; the JVM target's toolchain | https://github.com/adoptium/temurin21-binaries |
+| Gradle | The wrapper (`./gradlew`) downloads it and checks its SHA-256 | Build | https://github.com/gradle/gradle |
+| Android SDK (platform, build tools) | Android Studio or `sdkmanager`, which are not in mise; found through `ANDROID_HOME` | Builds the android target | https://developer.android.com/studio |
+| Xcode | Mac App Store, which is the only source; not in mise | Builds and tests the iOS targets, on macOS only | https://developer.apple.com/xcode/ |
+| Kotlin/Native toolchain | The Kotlin Gradle plugin downloads it into `~/.konan` | Compiles the iOS targets | https://github.com/JetBrains/kotlin |
+| Node.js | The Kotlin Gradle plugin downloads it into the Gradle user home | Runs the wasmJs tests | https://github.com/nodejs/node |
 
 ## Gradle
 
 | Package | Where | Source | Why here |
 | --- | --- | --- | --- |
+| Kotlin Gradle plugin (`org.jetbrains.kotlin.multiplatform`) | local | https://github.com/JetBrains/kotlin | Kotlin Multiplatform targets and compilation |
+| Android Gradle plugin (`com.android.kotlin.multiplatform.library`) | local | https://developer.android.com/build | The android target of a multiplatform library |
+| `kotlin-test` | local | https://github.com/JetBrains/kotlin | Tests in common code |
+| `shared.settings` (workspace package `shared-settings`) | local, an included build | https://github.com/pyrlyn/packages | Plugin and dependency repositories, the optional remote build cache |
+| `shared.settings.ktlint` (ktlint-gradle and the ktlint engine, versions pinned by `shared-settings`) | local, an included build | https://github.com/JLLeitschuh/ktlint-gradle | Kotlin formatting check |
+| `shared.settings.detekt` (detekt, version pinned by `shared-settings`) | local, an included build | https://github.com/detekt/detekt | Kotlin static analysis |

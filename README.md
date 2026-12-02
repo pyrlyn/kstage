@@ -6,7 +6,20 @@ KStage shows UI components and whole pages in isolation from business logic, wit
 
 ## Status
 
-Research stage. There is no code yet. [research.md](research.md) is the technical report: how Storybook, Widgetbook and JetBrains Storytale are built, a proposed architecture, stack options, risks and an MVP plan. The plan is tracked as tasks in [plan/](plan/README.md).
+Early stage. The Gradle build is in place and the first module, `kstage-core`, is still empty. [research.md](research.md) is the technical report: how Storybook, Widgetbook and JetBrains Storytale are built, a proposed architecture, stack options, risks and an MVP plan. The plan is tracked as tasks in [plan/](plan/README.md).
+
+## Build
+
+```sh
+./gradlew build
+```
+
+This compiles, tests and lints every module for jvm, wasmJs and android, and for iOS on macOS. It needs:
+
+- a JDK, which `mise install` provides;
+- the Android SDK, found through `ANDROID_HOME`;
+- Xcode, for the iOS targets;
+- a checkout of [pyrlyn/packages](https://github.com/pyrlyn/packages) for the shared Gradle settings, either in a `packages/` directory above this repository or wherever `SHARED_SETTINGS_DIR` points.
 
 ## What it will do
 

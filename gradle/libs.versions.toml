@@ -1,0 +1,13 @@
+# Versions for every module. A bump needs the creator's permission.
+[versions]
+kotlin = "2.5.0"
+agp = "9.5.3"
+jdk = "21"
+android-compileSdk = "37"
+android-compileSdkMinor = "1"
+android-minSdk = "23"
+
+[libraries]
+# build-logic compiles its convention plugins against these.
+kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
+android-gradle-plugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }

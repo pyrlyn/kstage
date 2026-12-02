@@ -1,0 +1,4 @@
+# Tool pins for mise users (https://mise.jdx.dev/). Kotlin, the Android Gradle plugin and Node
+# come from the Gradle wrapper and its plugins; mise only provides the JDK that runs Gradle.
+[tools]
+java = "temurin-21"

@@ -1,0 +1,11 @@
+# ktlint (shared.settings.ktlint from the workspace's shared-settings): `./gradlew ktlintCheck` / `./gradlew ktlintFormat`.
+root = true
+
+[*.{kt,kts}]
+# Compose names its UI functions like types.
+ktlint_function_naming_ignore_when_annotated_with = Composable
+
+# kotlin-dsl adds its generated accessors under build/ as source roots, and ktlint-gradle keeps
+# linting them whatever the source filter says; switch the rules off there instead.
+[**/build/**.{kt,kts}]
+ktlint_standard = disabled
