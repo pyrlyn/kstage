@@ -2,8 +2,11 @@ package pyrlyn.kstage.sample
 
 import kstage.generated.KStageRegistry
 import pyrlyn.kstage.core.Control
+import pyrlyn.kstage.core.StoryIndex
 import pyrlyn.kstage.core.StoryState
 import pyrlyn.kstage.desktop.composeIndex
+import java.nio.file.Path
+import kotlin.io.path.readText
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -39,6 +42,17 @@ class StoriesTest {
     }
 
     // The sample is what later checks look at, so it must keep one story for each of these.
+    @Test
+    fun theManagerIsTestedAgainstTheIndexOfThisSample() {
+        val copy = Path.of(System.getProperty("kstage.managerTestIndex"))
+
+        assertEquals(
+            composed.index,
+            StoryIndex.decode(copy.readText()),
+            "$copy is out of date: run kstageIndex here and copy build/kstage/index.json over it",
+        )
+    }
+
     @Test
     fun theStoriesCoverEveryControlAndEveryState() {
         val stories = composed.index.stories

@@ -6,7 +6,7 @@ KStage shows UI components and whole pages in isolation from business logic, wit
 
 ## Status
 
-Early stage. The Gradle build is in place and `kstage-core` defines the story model and the index, `kstage-runtime` the Kotlin DSL that declares stories and the host that renders one, `kstage-ksp` finds the stories at build time, and a Gradle plugin wires them into a project; the app to browse them is not written yet, only a minimal window. [research.md](research.md) is the technical report: how Storybook, Widgetbook and JetBrains Storytale are built, a proposed architecture, stack options, risks and an MVP plan. The plan is tracked as tasks in [plan/](plan/README.md).
+Early stage. The Gradle build is in place and `kstage-core` defines the story model and the index, `kstage-runtime` the Kotlin DSL that declares stories and the host that renders one, `kstage-ksp` finds the stories at build time, and a Gradle plugin wires them into a project; a desktop app browses them: a tree of the stories, search, a tag filter and the picked story. Editing a story's properties in the app comes next. [research.md](research.md) is the technical report: how Storybook, Widgetbook and JetBrains Storytale are built, a proposed architecture, stack options, risks and an MVP plan. The plan is tracked as tasks in [plan/](plan/README.md).
 
 ## Use it in a project
 
@@ -37,7 +37,7 @@ object PrimaryButtonStories : Meta() {
 | Task | Does |
 | --- | --- |
 | `kstageIndex` | Writes the list of stories with their args to `build/kstage/index.json` |
-| `kstageRun` | Opens the stories in a window |
+| `kstageRun` | Opens the catalog of the stories in a desktop window |
 
 [samples/design-system](samples/design-system) is a complete project set up this way: a small UI kit and stories for it. From this repository, `./gradlew -p samples/design-system kstageRun` opens them.
 

@@ -132,7 +132,10 @@ private class Wiring(
             task.description = "Opens the project's stories in a window."
             task.classpath(classes)
             task.mainClass.set("pyrlyn.kstage.desktop.MainKt")
-            task.argumentProviders.add(CommandLineArgumentProvider { listOf(registry.get()) })
+            // Under build/, so nothing new has to be kept out of version control; the price is
+            // that `clean` forgets the selection too.
+            val state = project.layout.buildDirectory.file(STATE_FILE)
+            task.argumentProviders.add(CommandLineArgumentProvider { listOf(registry.get(), state.get().asFile.absolutePath) })
         }
     }
 
@@ -147,6 +150,7 @@ private class Wiring(
         const val GROUP_ID = "pyrlyn.kstage"
         const val TASK_INDEX = "kstageIndex"
         const val TASK_RUN = "kstageRun"
+        const val STATE_FILE = "kstage/manager.json"
 
         val VERSION: String =
             Properties()

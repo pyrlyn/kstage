@@ -63,7 +63,7 @@ tasks.pluginUnderTestMetadata {
 }
 
 tasks.test {
-    val modules = listOf(":kstage-annotations", ":kstage-core", ":kstage-runtime")
+    val modules = listOf(":kstage-annotations", ":kstage-core", ":kstage-manager", ":kstage-runtime")
     dependsOn(modules.map { "$it:publishJvmPublicationToTestRepository" })
     dependsOn(modules.map { "$it:publishKotlinMultiplatformPublicationToTestRepository" })
     dependsOn(":kstage-ksp:publishMavenPublicationToTestRepository", ":kstage-desktop:publishMavenPublicationToTestRepository")

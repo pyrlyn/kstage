@@ -7,6 +7,7 @@ plugins {
 
 dependencies {
     api(project(":kstage-runtime"))
+    implementation(project(":kstage-manager"))
     implementation(libs.compose.foundation)
     // The window and its event loop.
     implementation(libs.compose.desktop)
