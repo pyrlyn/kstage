@@ -1,0 +1,44 @@
+# KStage — instructions for agents
+
+**What this is.** KStage is a UI component explorer and testbed for Kotlin Multiplatform, in the spirit of Storybook (JS) and Widgetbook (Flutter). It shows components and whole pages in isolation from business logic, lets the user change their properties live, and runs pure UI tests against them, on desktop, web and mobile.
+
+If an `AGENTS.md` or `CLAUDE.md` exists higher in the tree, follow it too; on conflict, ask the creator.
+
+## Status
+
+Research only. There is no code and no Gradle build yet, and the git repository has no remote. The licence is Apache-2.0. `research.md` holds the report, and `research/` holds the notes behind it, each fact with its source.
+
+The creator chose the stack: option A in `research.md` §5, where KStage renders stories itself and agents stream their own render. Stories are discovered with KSP2 and a delegate DSL, without a Kotlin compiler plugin. Decisions and the questions still open are in `plan/README.md`. Anything else in `research.md` is a recommendation until the creator confirms it.
+
+## Where things are
+
+| Path | Holds |
+| --- | --- |
+| `research.md` | The research report: comparison, architecture, stack options, risks, MVP plan, sources |
+| `research/` | Research notes per topic |
+| `plan/` | Tasks, one folder per task; `plan/README.md` has the order and the open decisions |
+| `roadmap.md` | Approved work not yet in `plan/` |
+| `ideas.md` | Ideas the creator has not approved |
+| `toolchain.md` | Programs and packages the project uses |
+
+## Product rules
+
+These come from the creator's brief. Do not relax one without asking.
+
+- **The name is KStage.** Use it for the Gradle plugin, modules (`kstage-<role>`), packages and the agent protocol.
+- **Everything is Kotlin.** The core is shared across platforms (KMP). A non-Kotlin part needs the creator's approval and a reason.
+- **The agent does the work.** Build or load of the component, render, input and tests run on the agent's machine. Only the window image goes to the main app; input events and property changes go back.
+- **No open port without authorization.** An agent accepts nothing but pairing before it is paired, and every agent connection is authenticated and encrypted.
+- **A test renders like the real app.** Same fonts, themes, density and renderer. Screenshot tests are deterministic: fonts, animations and time are pinned.
+- **Local property changes answer in under 100 ms.** Measure it; do not assume it.
+- **Extensible through addons**, as Storybook is.
+- **Cheap to adopt.** A Gradle plugin, minimal boilerplate, and a generated catalog where possible.
+- **Runs in CI.** Headless render and screenshot tests.
+
+## Tasks
+
+Tasks live in `plan/<id>/task.md`. Read the front matter before taking one, skip a task another agent owns, and write a short execution plan into `task.md` before starting. A task with `done.md` is closed.
+
+The tasks in `plan/` are phases of the MVP and are too large to do in one change. When you claim one, split it into subtasks (`T1.1`, `T1.2`, …) with the creator.
+
+Update `toolchain.md` in the same change that adds a program or a package.

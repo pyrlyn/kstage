@@ -1,0 +1,10 @@
+# KStage — ideas
+
+Not approved. Nothing here moves to `roadmap.md` or `plan/` without the creator's approval.
+
+- **Hosted review.** Publish a build of the catalog per commit and review UI changes in a pull request, as Widgetbook Cloud and Chromatic do (`research.md` §2).
+- **Design comparison.** Overlay a story on its Figma frame and show the difference, as Widgetbook Cloud does.
+- **Accessibility addon.** Check contrast, touch target size and semantics for the open story, like Storybook's a11y addon.
+- **Code view.** Show a story's source next to it. Storytale gets this from a compiler plugin; KStage would need its own way (`research.md` Q9).
+- **Media over QUIC transport.** Replace WebSocket framing or WebRTC once the IETF draft is final and browsers ship it (`research.md` Q7).
+- **Story fixtures.** A small library of fake data generators for stories, if no maintained multiplatform one turns up (`research/kmp_compose_tooling.md`, gaps).
