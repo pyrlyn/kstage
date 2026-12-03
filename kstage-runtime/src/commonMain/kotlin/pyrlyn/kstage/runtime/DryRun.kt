@@ -27,8 +27,10 @@ internal fun failureOf(
         // Without this the caller would be subscribed to every state the story reads.
         Snapshot.withoutReadObservation { composition.composeContent(content) }
         null
+    } catch (failure: AssertionError) {
+        // Failed assertions belong to the story. Other Errors can signal a broken runtime.
+        failure
     } catch (
-        // Whatever a story throws is the story's failure to report, not ours to pick from.
         @Suppress("TooGenericExceptionCaught") failure: Exception,
     ) {
         failure
