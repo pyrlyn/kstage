@@ -139,6 +139,27 @@ class KStageProcessorTest {
     }
 
     @Test
+    fun reportsAStoryNameThatCannotFormAnId() {
+        val result =
+            runProcessor(
+                mapOf(
+                    "BadName.kt" to
+                        source(
+                            """
+                            @KStageStories(title = "Buttons")
+                            object Buttons : Meta() {
+                                val `---` by story {}
+                            }
+                            """,
+                        ),
+                ),
+            )
+
+        assertEquals(listOf("acme.Buttons.---: \"---\" has no letter or digit to build an id from"), result.errors)
+        assertEquals(emptyMap(), result.generated)
+    }
+
+    @Test
     fun rejectsARepeatedStoryId() {
         val result =
             runProcessor(

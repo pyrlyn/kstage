@@ -172,7 +172,12 @@ internal class KStageProcessor(
         for (stories in objects) {
             val title = title(stories) ?: continue
             for (story in stories.stories) {
-                owners.getOrPut(StoryId.of(title, story)) { mutableListOf() } += "${stories.name.canonicalName}.$story"
+                val owner = "${stories.name.canonicalName}.$story"
+                try {
+                    owners.getOrPut(StoryId.of(title, story)) { mutableListOf() } += owner
+                } catch (invalid: IllegalArgumentException) {
+                    fail("$owner: ${invalid.message}")
+                }
             }
         }
         for ((id, stories) in owners.filterValues { it.size > 1 }) {

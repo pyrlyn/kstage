@@ -3,6 +3,8 @@ package pyrlyn.kstage.annotations
 /**
  * Marks a stories object, so that KStage lists its stories in the catalog.
  *
+ * Each listed story property needs at least one letter or digit for its catalog id.
+ *
  * @param title where the object sits in the catalog: groups and then the component, separated by
  * `/`, as in `Design System/Buttons/PrimaryButton`.
  * @param tags the tags every story of the object carries.
