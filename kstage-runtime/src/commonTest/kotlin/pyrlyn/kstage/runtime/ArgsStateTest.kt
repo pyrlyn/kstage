@@ -1,0 +1,22 @@
+package pyrlyn.kstage.runtime
+
+import pyrlyn.kstage.core.Control
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+
+class ArgsStateTest {
+    @Test
+    fun aFloatRangeAcceptsBothDecimalEndpoints() {
+        val args = ArgsState()
+        with(StoryScope(args) {}) {
+            val ratio by arg(0f, Control.Range(-0.1, 0.1, 0.1))
+            args.set("ratio", 0.1)
+            assertEquals(0.1f, ratio)
+            args.set("ratio", -0.1f)
+            assertEquals(-0.1f, ratio)
+            assertFailsWith<ArgRejectedException> { args.set("ratio", 0.11) }
+            assertEquals(-0.1f, ratio)
+        }
+    }
+}

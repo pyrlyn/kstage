@@ -40,7 +40,8 @@ public class ArgsState internal constructor(
      * Gives the arg [name] a new value.
      *
      * @throws ArgRejectedException when there is no such arg, the arg is read-only, or [value]
-     * is not a value of the arg's type. The arg keeps its value.
+     * is not a value of the arg's type. Range endpoints are inclusive at the arg's precision.
+     * The arg keeps its value on rejection.
      */
     public fun set(
         name: String,
