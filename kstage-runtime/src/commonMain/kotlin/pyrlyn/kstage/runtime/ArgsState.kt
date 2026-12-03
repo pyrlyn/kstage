@@ -55,10 +55,10 @@ public class ArgsState internal constructor(
 
     /** Puts the arg [name] back to the default its declaration gives; unknown names are ignored. */
     public fun reset(name: String) {
-        val arg = this[name]
-        arg?.reset()
+        val arg = this[name] ?: return
+        arg.reset()
         version++
-        if (arg != null) onChange(name)
+        onChange(name)
     }
 
     /** Puts every arg back to its default. */

@@ -7,6 +7,14 @@ import kotlin.test.assertFailsWith
 
 class ArgsStateTest {
     @Test
+    fun resettingAnUnknownArgDoesNotInvalidateTheStory() {
+        val args = ArgsState { error("Unexpected change to $it") }
+        val before = args.version
+        args.reset("missing")
+        assertEquals(before, args.version)
+    }
+
+    @Test
     fun aLongArgRejectsFloatingPointOverflowWithoutClamping() {
         val args = ArgsState()
         with(StoryScope(args) {}) {
