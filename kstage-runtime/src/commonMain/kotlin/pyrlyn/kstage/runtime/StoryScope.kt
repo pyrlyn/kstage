@@ -216,9 +216,11 @@ private fun Any?.wholeNumber(range: LongRange): Long? {
             is Byte -> toLong()
 
             // A slider sends doubles; 3.0 is a whole number, 3.5 is not.
-            is Double -> toLong().takeIf { it.toDouble() == this }
+            // Long.MAX_VALUE rounds up to 2^63 in both formats, so a round trip alone can
+            // mistake a saturated conversion for an exact one.
+            is Double -> toLong().takeIf { this < -Long.MIN_VALUE.toDouble() && it.toDouble() == this }
 
-            is Float -> toLong().takeIf { it.toFloat() == this }
+            is Float -> toLong().takeIf { this < -Long.MIN_VALUE.toFloat() && it.toFloat() == this }
 
             else -> null
         }

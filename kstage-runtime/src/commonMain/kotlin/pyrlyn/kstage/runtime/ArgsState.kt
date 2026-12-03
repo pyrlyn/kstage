@@ -41,7 +41,7 @@ public class ArgsState internal constructor(
      *
      * @throws ArgRejectedException when there is no such arg, the arg is read-only, or [value]
      * is not a value of the arg's type. Range endpoints are inclusive at the arg's precision.
-     * The arg keeps its value on rejection.
+     * Whole numbers must fit the declared integer type. The arg keeps its value on rejection.
      */
     public fun set(
         name: String,

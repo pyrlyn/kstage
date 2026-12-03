@@ -7,6 +7,22 @@ import kotlin.test.assertFailsWith
 
 class ArgsStateTest {
     @Test
+    fun aLongArgRejectsFloatingPointOverflowWithoutClamping() {
+        val args = ArgsState()
+        with(StoryScope(args) {}) {
+            val count by arg(0L)
+            args.set("count", Long.MIN_VALUE.toDouble())
+            assertEquals(Long.MIN_VALUE, count)
+            val pastMax = -Long.MIN_VALUE.toDouble()
+            assertFailsWith<ArgRejectedException> { args.set("count", pastMax) }
+            assertFailsWith<ArgRejectedException> { args.set("count", pastMax.toFloat()) }
+            assertEquals(Long.MIN_VALUE, count)
+            args.set("count", Long.MAX_VALUE)
+            assertEquals(Long.MAX_VALUE, count)
+        }
+    }
+
+    @Test
     fun aFloatRangeAcceptsBothDecimalEndpoints() {
         val args = ArgsState()
         with(StoryScope(args) {}) {
