@@ -7,7 +7,7 @@ package pyrlyn.kstage.annotations
  *
  * @param title where the object sits in the catalog: groups and then the component, separated by
  * `/`, as in `Design System/Buttons/PrimaryButton`.
- * @param tags the tags every story of the object carries.
+ * @param tags the tags every story of the object carries. Blank tags are rejected at build time.
  */
 @Target(AnnotationTarget.CLASS)
 @Retention(AnnotationRetention.BINARY)

@@ -160,6 +160,27 @@ class KStageProcessorTest {
     }
 
     @Test
+    fun rejectsBlankTagsBeforeGeneratingAnUnusableIndex() {
+        val result =
+            runProcessor(
+                mapOf(
+                    "BadTag.kt" to
+                        source(
+                            """
+                            @KStageStories(title = "Buttons", tags = ["ui", " "])
+                            object Buttons : Meta() {
+                                val Default by story {}
+                            }
+                            """,
+                        ),
+                ),
+            )
+
+        assertEquals(listOf("acme.Buttons: A tag must not be blank: [ui,  ]"), result.errors)
+        assertEquals(emptyMap(), result.generated)
+    }
+
+    @Test
     fun rejectsARepeatedStoryId() {
         val result =
             runProcessor(
