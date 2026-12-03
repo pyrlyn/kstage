@@ -13,12 +13,9 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -66,9 +63,9 @@ internal class ControlsState(
 ) {
     private val errors = mutableStateMapOf<String, String>()
 
-    /** Goes up on every reset. An input that holds text of its own starts again when it does. */
-    var resets by mutableIntStateOf(0)
-        private set
+    private val resets = mutableStateMapOf<String, Int>()
+
+    fun resetsOf(name: String): Int = resets[name] ?: 0
 
     /** Whether there is anything a reset would undo. */
     val changed: Boolean get() = errors.isNotEmpty() || args.all.any { !it.isDefault }
@@ -96,13 +93,13 @@ internal class ControlsState(
     fun reset(name: String) {
         args.reset(name)
         errors -= name
-        resets++
+        resets[name] = resetsOf(name) + 1
     }
 
     fun resetAll() {
         args.resetAll()
         errors.clear()
-        resets++
+        for (arg in args.all) resets[arg.spec.name] = resetsOf(arg.spec.name) + 1
     }
 }
 
@@ -120,8 +117,8 @@ internal fun ControlsPanel(
         }
         if (args.all.isEmpty()) Label("This story has no args.", Modifier.padding(Inset), color = colors.muted)
         Column(Modifier.verticalScroll(rememberScrollState()).padding(Inset), Arrangement.spacedBy(ArgGap)) {
-            // A reset starts every row again, so that no input keeps text the reset has undone.
-            for (arg in args.all) key(arg, controls.resets) { ArgRow(arg, controls) }
+            // Recreate only reset fields so the others keep their edits, including rejected text.
+            for (arg in args.all) key(arg, controls.resetsOf(arg.spec.name)) { ArgRow(arg, controls) }
         }
     }
 }

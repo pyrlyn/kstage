@@ -75,9 +75,9 @@ Fills the story column between the toolbar and the actions panel. The background
 
 `Controls.kt`
 
-300 wide, on `chrome`. A header of 40 with "Controls" in `callout` and, while any arg differs from its default, an outlined button "Reset all". The args follow with a padding of 12 and a gap of 14 between them, and scroll.
+300 wide, on `chrome`. A header of 40 with "Controls" in `callout` and, while any arg differs from its default or has an input error, an outlined button "Reset all". The args follow with a padding of 12 and a gap of 14 between them, and scroll.
 
-One arg: a row 24 high with the name in `callout` and, while the arg differs from its default, an outlined button "Reset"; 6 below it, the control. What an arg refused is written under its control in `caption`, `error`. A story without args: "This story has no args." in `body`, `muted`, padding 12.
+One arg: a row 24 high with the name in `callout` and, while the arg differs from its default or has an input error, an outlined button "Reset". The control sits 6 below it. Reset clears only this field's edits and error. Reset all clears them for every field. What an arg refused is written under its control in `caption`, `error`. A story without args: "This story has no args." in `body`, `muted`, padding 12.
 
 ### Outlined button
 
