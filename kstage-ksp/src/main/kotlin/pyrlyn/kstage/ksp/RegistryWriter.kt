@@ -50,7 +50,11 @@ internal fun writeRegistry(
 
 private fun StoriesObject.entries(): CodeBlock {
     val tags = if (tags.isEmpty()) CodeBlock.of("") else CodeBlock.of(", listOf(%L)", tags.map { CodeBlock.of("%S", it) }.joinToCode())
-    val listed = CodeBlock.of("%T.%M(%T.parse(%S)%L)", name, registered, TitlePath, title, tags)
-    if (ignored.isEmpty()) return listed
-    return CodeBlock.of("%L.filterNot { it.story.name in setOf(%L) }", listed, ignored.map { CodeBlock.of("%S", it) }.joinToCode())
+    val exclusions =
+        if (ignored.isEmpty()) {
+            CodeBlock.of("")
+        } else {
+            CodeBlock.of(", ignored = setOf(%L)", ignored.map { CodeBlock.of("%S", it) }.joinToCode())
+        }
+    return CodeBlock.of("%T.%M(%T.parse(%S)%L%L)", name, registered, TitlePath, title, tags, exclusions)
 }

@@ -12,12 +12,20 @@ import pyrlyn.kstage.runtime.StoryHost
 import pyrlyn.kstage.runtime.StoryHostState
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
 private val Button = TitlePath.parse("Fixture/Buttons/Primary Button")
 private val Greeting = TitlePath.parse("Fixture/Screens/Say \"hi\" for $5")
 
 class FixtureRegistryTest {
+    @Test
+    fun ignoredStoriesDoNotNeedACatalogId() {
+        assertTrue(PrimaryButtonStories.stories.any { it.name == "---" })
+        assertFalse(FixtureRegistry.stories.any { it.story.name == "---" })
+    }
+
     @Test
     fun theGeneratedRegistryListsEveryStoryThatIsNotIgnored() {
         assertEquals(

@@ -14,7 +14,7 @@ public annotation class KStageStories(
     val tags: Array<String> = [],
 )
 
-/** Keeps a stories object, or one story of it, out of the catalog. */
+/** Excludes a stories object or a single story before KStage derives catalog ids. */
 @Target(AnnotationTarget.CLASS, AnnotationTarget.PROPERTY)
 @Retention(AnnotationRetention.BINARY)
 public annotation class KStageIgnore

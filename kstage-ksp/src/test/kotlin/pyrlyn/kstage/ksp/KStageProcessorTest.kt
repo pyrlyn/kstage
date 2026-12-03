@@ -63,7 +63,7 @@ class KStageProcessorTest {
              */
             public object KStageRegistry : StoryRegistry by StoryRegistry(
               listOf(
-                PrimaryButtonStories.registered(TitlePath.parse("Design System/Buttons/Primary"), listOf("ds", "smoke")).filterNot { it.story.name in setOf("Draft") },
+                PrimaryButtonStories.registered(TitlePath.parse("Design System/Buttons/Primary"), listOf("ds", "smoke"), ignored = setOf("Draft")),
                 Screens.Home.registered(TitlePath.parse("Screens/Home")),
               ).flatten(),
             )

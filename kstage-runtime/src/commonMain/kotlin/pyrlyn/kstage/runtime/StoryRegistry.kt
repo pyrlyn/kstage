@@ -74,7 +74,15 @@ private class ListRegistry(
 public fun Meta.registered(
     title: TitlePath,
     tags: List<String> = emptyList(),
+): List<RegisteredStory> = registered(title, tags, ignored = emptySet())
+
+/** Used by the generated registry to exclude ignored properties before deriving their story ids. */
+public fun Meta.registered(
+    title: TitlePath,
+    tags: List<String> = emptyList(),
+    ignored: Set<String>,
 ): List<RegisteredStory> =
-    stories.map { story ->
+    stories.mapNotNull { story ->
+        if (story.name in ignored) return@mapNotNull null
         RegisteredStory(title, story, decorators + story.decorators, (tags + story.tags).distinct())
     }
