@@ -91,7 +91,8 @@ public class StoryFailure(
  * Shows the story [id] of the state's registry with its current arg values, inside its
  * decorators: those of the stories object first, then the story's own, outermost first.
  *
- * A story that throws while it composes is replaced by [failed] and the rest of the UI goes on.
+ * A story that throws an exception or fails an assertion while it composes is replaced by [failed]
+ * and the rest of the UI goes on.
  * The story is tried again when one of its args changes. What this does not catch: an exception
  * thrown later, when the story recomposes on state of its own, lays out, draws, or handles an
  * event, and one thrown by content that composes during layout, such as the items of a lazy list.

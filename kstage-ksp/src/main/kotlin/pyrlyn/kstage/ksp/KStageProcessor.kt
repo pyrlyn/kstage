@@ -16,6 +16,7 @@ import com.google.devtools.ksp.symbol.KSPropertyDeclaration
 import com.google.devtools.ksp.symbol.Visibility
 import com.squareup.kotlinpoet.ClassName
 import com.squareup.kotlinpoet.ksp.toClassName
+import pyrlyn.kstage.core.StoriesMeta
 import pyrlyn.kstage.core.StoryId
 import pyrlyn.kstage.core.TitlePath
 
@@ -166,13 +167,28 @@ internal class KStageProcessor(
             null
         }
 
+    private fun metadata(stories: StoriesObject): StoriesMeta? {
+        val title = title(stories) ?: return null
+        return try {
+            StoriesMeta(title, stories.tags)
+        } catch (invalid: IllegalArgumentException) {
+            fail("${stories.name.canonicalName}: ${invalid.message}")
+            null
+        }
+    }
+
     /** Two stories with one id would shadow each other in links, goldens and the registry. */
     private fun reportRepeatedIds(objects: List<StoriesObject>) {
         val owners = mutableMapOf<StoryId, MutableList<String>>()
         for (stories in objects) {
-            val title = title(stories) ?: continue
+            val title = metadata(stories)?.title ?: continue
             for (story in stories.stories) {
-                owners.getOrPut(StoryId.of(title, story)) { mutableListOf() } += "${stories.name.canonicalName}.$story"
+                val owner = "${stories.name.canonicalName}.$story"
+                try {
+                    owners.getOrPut(StoryId.of(title, story)) { mutableListOf() } += owner
+                } catch (invalid: IllegalArgumentException) {
+                    fail("$owner: ${invalid.message}")
+                }
             }
         }
         for ((id, stories) in owners.filterValues { it.size > 1 }) {

@@ -22,6 +22,10 @@ object PrimaryButtonStories : Meta() {
     }
 
     @KStageIgnore
+    @Suppress("ObjectPropertyNaming") // An ignored property needs no letters or digits for an id.
+    val `---` by story {}
+
+    @KStageIgnore
     val Draft by story {
         BasicText("not ready")
     }

@@ -95,7 +95,7 @@ public sealed interface Control {
         override fun accepts(type: ArgType): Boolean = type.isNumber
     }
 
-    /** A slider from [min] to [max] that moves in multiples of [step]. */
+    /** A slider from [min] to [max] that moves in multiples of [step]. All three must be finite. */
     @Serializable
     @SerialName("range")
     public data class Range(
@@ -104,6 +104,7 @@ public sealed interface Control {
         val step: Double,
     ) : Control {
         init {
+            require(min.isFinite() && max.isFinite() && step.isFinite()) { "Range bounds and step must be finite" }
             require(min < max) { "A range needs min < max, got $min..$max" }
             require(step > 0 && step <= max - min) { "A range step must fit in $min..$max, got $step" }
         }

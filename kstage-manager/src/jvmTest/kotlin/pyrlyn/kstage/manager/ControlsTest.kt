@@ -311,6 +311,23 @@ class ControlsTest {
         }
 
     @Test
+    fun resettingOneArgPreservesRejectedTextInAnotherField() =
+        runComposeUiTest {
+            open()
+            part(ControlTag.input("label")).performTextReplacement("Send")
+            part(ControlTag.input("count")).performTextReplacement("abc")
+
+            part(ControlTag.reset("label")).performClick()
+
+            part(ControlTag.input("count")).assertTextEquals("abc")
+            part(ControlTag.error("count")).assertTextEquals("\"abc\" is not a whole number")
+            assertStoryShows("count=3")
+            onNodeWithTag(RESET_ALL_TAG).performClick()
+            part(ControlTag.input("count")).assertTextEquals("3")
+            onNodeWithTag(ControlTag.error("count")).assertDoesNotExist()
+        }
+
+    @Test
     fun resetAllPutsEveryArgBack() =
         runComposeUiTest {
             open()

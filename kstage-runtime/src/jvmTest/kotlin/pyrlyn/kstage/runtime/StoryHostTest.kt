@@ -46,6 +46,10 @@ private object PanelStories : Meta(decorators = listOf(named("A"), named("B"))) 
         BasicText("${Trail.current}:$label", Modifier.testTag("steady").clickable { onPick(label) })
     }
 
+    val Assertion by story {
+        throw AssertionError("unexpected state")
+    }
+
     val Broken by story {
         error("no data source")
     }
@@ -119,6 +123,16 @@ class StoryHostTest {
 
             assertEquals(listOf(2L, 3L), state.actions.entries.map { it.sequence })
             assertEquals(LoggedAction(3, Steady, ActionCall("onPick", listOf("Steady"))), state.actions.entries.last())
+        }
+
+    @Test
+    fun aFailedAssertionLeavesTheOtherStoryUsable() =
+        runComposeUiTest {
+            setContent { Hosts(StoryId.of(Title, "Assertion"), Steady) }
+
+            onNodeWithText("Story \"sample/panel--assertion\" failed: unexpected state").assertExists()
+            state.instance(Steady)?.args?.set("label", "Still here")
+            onNodeWithTag("steady").assertTextEquals("ABC:Still here")
         }
 
     @Test

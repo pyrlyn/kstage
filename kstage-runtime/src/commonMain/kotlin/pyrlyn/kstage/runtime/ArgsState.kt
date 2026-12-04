@@ -40,7 +40,8 @@ public class ArgsState internal constructor(
      * Gives the arg [name] a new value.
      *
      * @throws ArgRejectedException when there is no such arg, the arg is read-only, or [value]
-     * is not a value of the arg's type. The arg keeps its value.
+     * is not a value of the arg's type. Range endpoints are inclusive at the arg's precision.
+     * Whole numbers must fit the declared integer type. The arg keeps its value on rejection.
      */
     public fun set(
         name: String,
@@ -54,10 +55,10 @@ public class ArgsState internal constructor(
 
     /** Puts the arg [name] back to the default its declaration gives; unknown names are ignored. */
     public fun reset(name: String) {
-        val arg = this[name]
-        arg?.reset()
+        val arg = this[name] ?: return
+        arg.reset()
         version++
-        if (arg != null) onChange(name)
+        onChange(name)
     }
 
     /** Puts every arg back to its default. */

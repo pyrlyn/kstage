@@ -169,7 +169,7 @@ public class ArgDeclaration<T> internal constructor(
                     "${describe(raw)} is not ${expected()}"
                 }
 
-                control is Control.Range && (value as Number).toDouble() !in control.min..control.max -> {
+                control is Control.Range && !control.contains(value as Number) -> {
                     "$value is outside ${control.min}..${control.max}"
                 }
 
@@ -195,6 +195,14 @@ public class ArgDeclaration<T> internal constructor(
     private fun describe(raw: Any?): String = if (raw is String) "\"$raw\"" else raw.toString()
 }
 
+// A decimal endpoint such as 0.1 can round outwards when the arg stores it as a Float.
+private fun Control.Range.contains(value: Number): Boolean =
+    if (value is Float) {
+        value.isFinite() && value in min.toFloat()..max.toFloat()
+    } else {
+        value.toDouble() in min..max
+    }
+
 /** This value as a whole number inside [range], or null when it is not one. */
 private fun Any?.wholeNumber(range: LongRange): Long? {
     val whole =
@@ -208,9 +216,11 @@ private fun Any?.wholeNumber(range: LongRange): Long? {
             is Byte -> toLong()
 
             // A slider sends doubles; 3.0 is a whole number, 3.5 is not.
-            is Double -> toLong().takeIf { it.toDouble() == this }
+            // Long.MAX_VALUE rounds up to 2^63 in both formats, so a round trip alone can
+            // mistake a saturated conversion for an exact one.
+            is Double -> toLong().takeIf { this < -Long.MIN_VALUE.toDouble() && it.toDouble() == this }
 
-            is Float -> toLong().takeIf { it.toFloat() == this }
+            is Float -> toLong().takeIf { this < -Long.MIN_VALUE.toFloat() && it.toFloat() == this }
 
             else -> null
         }

@@ -104,6 +104,13 @@ class StoryIndexTest {
     }
 
     @Test
+    fun rejectsInfiniteRangeValuesThatCannotBeWrittenToJson() {
+        assertFailsWith<IllegalArgumentException> { Control.Range(Double.NEGATIVE_INFINITY, 0.0, 1.0) }
+        assertFailsWith<IllegalArgumentException> { Control.Range(0.0, Double.POSITIVE_INFINITY, 1.0) }
+        assertFailsWith<IllegalArgumentException> { Control.Range(-Double.MAX_VALUE, Double.MAX_VALUE, Double.POSITIVE_INFINITY) }
+    }
+
+    @Test
     fun rejectsAControlThatCannotEditTheArgType() {
         assertFailsWith<IllegalArgumentException> { ArgSpec("text", ArgType.Text, Control.Switch) }
         assertFailsWith<IllegalArgumentException> { ArgSpec("shape", ArgType.Other("Shape"), Control.Text) }

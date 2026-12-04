@@ -63,7 +63,7 @@ class KStageProcessorTest {
              */
             public object KStageRegistry : StoryRegistry by StoryRegistry(
               listOf(
-                PrimaryButtonStories.registered(TitlePath.parse("Design System/Buttons/Primary"), listOf("ds", "smoke")).filterNot { it.story.name in setOf("Draft") },
+                PrimaryButtonStories.registered(TitlePath.parse("Design System/Buttons/Primary"), listOf("ds", "smoke"), ignored = setOf("Draft")),
                 Screens.Home.registered(TitlePath.parse("Screens/Home")),
               ).flatten(),
             )
@@ -136,6 +136,48 @@ class KStageProcessorTest {
             """.trimIndent(),
             result.generated["Stories.kt"],
         )
+    }
+
+    @Test
+    fun reportsAStoryNameThatCannotFormAnId() {
+        val result =
+            runProcessor(
+                mapOf(
+                    "BadName.kt" to
+                        source(
+                            """
+                            @KStageStories(title = "Buttons")
+                            object Buttons : Meta() {
+                                val `---` by story {}
+                            }
+                            """,
+                        ),
+                ),
+            )
+
+        assertEquals(listOf("acme.Buttons.---: \"---\" has no letter or digit to build an id from"), result.errors)
+        assertEquals(emptyMap(), result.generated)
+    }
+
+    @Test
+    fun rejectsBlankTagsBeforeGeneratingAnUnusableIndex() {
+        val result =
+            runProcessor(
+                mapOf(
+                    "BadTag.kt" to
+                        source(
+                            """
+                            @KStageStories(title = "Buttons", tags = ["ui", " "])
+                            object Buttons : Meta() {
+                                val Default by story {}
+                            }
+                            """,
+                        ),
+                ),
+            )
+
+        assertEquals(listOf("acme.Buttons: A tag must not be blank: [ui,  ]"), result.errors)
+        assertEquals(emptyMap(), result.generated)
     }
 
     @Test
